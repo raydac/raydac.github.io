@@ -1,0 +1,217 @@
+{
+  "path": "Estonian-Russian/Monologs",
+  "menuName": "My room / Моя комната",
+  "description": "Estonian-Russian exam-style monolog about describing my room",
+  "langA": "Eesti",
+  "langB": "Русский",
+  "modules": [
+    "!IMAGES"
+  ],
+  "shuffled": false,
+  "inputEqu": [
+    {
+      "key": [
+        "a",
+        "A"
+      ],
+      "value": [
+        "ä",
+        "Ä"
+      ]
+    },
+    {
+      "key": [
+        "o",
+        "O"
+      ],
+      "value": [
+        "õ",
+        "Õ",
+        "ö",
+        "Ö"
+      ]
+    },
+    {
+      "key": [
+        "u",
+        "U"
+      ],
+      "value": [
+        "ü",
+        "Ü"
+      ]
+    },
+    {
+      "key": [
+        "е",
+        "Е",
+        "ё",
+        "Ё"
+      ],
+      "value": [
+        "е",
+        "Е",
+        "ё",
+        "Ё"
+      ]
+    }
+  ],
+  "lines": [
+    {
+      "A": "Ma tahan kirjeldada oma tuba.",
+      "B": "Я хочу описать свою комнату."
+    },
+    {
+      "A": "Minu tuba ei ole väga suur.",
+      "B": "Моя комната не очень большая."
+    },
+    {
+      "A": "See on mugav ja rahulik.",
+      "B": "Она удобная и спокойная."
+    },
+    {
+      "A": "Minu aken on hoovi poole.",
+      "B": "Моё окно выходит во двор."
+    },
+    {
+      "A": "Päeval on toas palju valgust.",
+      "B": "Днём в комнате много света."
+    },
+    {
+      "A": "Õhtul kasutan laualampi.",
+      "B": "Вечером я использую настольную лампу."
+    },
+    {
+      "A": "Ukse kõrval on riidekapp.",
+      "B": "Рядом с дверью стоит шкаф."
+    },
+    {
+      "A": "Kapis on minu riided.",
+      "B": "В шкафу моя одежда."
+    },
+    {
+      "A": "Vasakul on minu voodi.",
+      "B": "Слева моя кровать."
+    },
+    {
+      "A": "Voodil on tekk ja kaks patja.",
+      "B": "На кровати одеяло и две подушки."
+    },
+    {
+      "A": "Voodi kõrval on väike öökapp.",
+      "B": "Рядом с кроватью маленькая тумбочка."
+    },
+    {
+      "A": "Öökapil on telefon ja klaas vett.",
+      "B": "На тумбочке телефон и стакан воды."
+    },
+    {
+      "A": "Akna all on kirjutuslaud.",
+      "B": "Под окном письменный стол."
+    },
+    {
+      "A": "Laua taga ma õpin.",
+      "B": "За столом я учусь."
+    },
+    {
+      "A": "Laual on sülearvuti ja märkmik.",
+      "B": "На столе ноутбук и блокнот."
+    },
+    {
+      "A": "Seal on ka pliiatsid ja sõnaraamat.",
+      "B": "Там также карандаши и словарь."
+    },
+    {
+      "A": "Ma hoian laua korras.",
+      "B": "Я держу стол в порядке."
+    },
+    {
+      "A": "Laua kohal on kalender.",
+      "B": "Над столом календарь."
+    },
+    {
+      "A": "Kalendrisse kirjutan tähtsad päevad.",
+      "B": "В календарь я записываю важные дни."
+    },
+    {
+      "A": "Paremal on raamaturiiul.",
+      "B": "Справа книжная полка."
+    },
+    {
+      "A": "Riiulis on õpikud ja raamatud.",
+      "B": "На полке учебники и книги."
+    },
+    {
+      "A": "Seal on ka mõned ajakirjad.",
+      "B": "Там также несколько журналов."
+    },
+    {
+      "A": "Seinal on pilt merest.",
+      "B": "На стене картина с морем."
+    },
+    {
+      "A": "See pilt teeb toa hubaseks.",
+      "B": "Эта картина делает комнату уютной."
+    },
+    {
+      "A": "Akna ees on heledad kardinad.",
+      "B": "Перед окном светлые шторы."
+    },
+    {
+      "A": "Aknalaual on kaks taime.",
+      "B": "На подоконнике два растения."
+    },
+    {
+      "A": "Ma kastan neid tihti.",
+      "B": "Я часто их поливаю."
+    },
+    {
+      "A": "Põrandal on pehme vaip.",
+      "B": "На полу мягкий ковёр."
+    },
+    {
+      "A": "Toa nurgas on väike tugitool.",
+      "B": "В углу комнаты маленькое кресло."
+    },
+    {
+      "A": "Seal ma loen või kuulan muusikat.",
+      "B": "Там я читаю или слушаю музыку."
+    },
+    {
+      "A": "Tugitooli kõrval on põrandalamp.",
+      "B": "Рядом с креслом торшер."
+    },
+    {
+      "A": "Minu toas ei ole televiisorit.",
+      "B": "В моей комнате нет телевизора."
+    },
+    {
+      "A": "Ma eelistan vaikset tuba.",
+      "B": "Я предпочитаю тихую комнату."
+    },
+    {
+      "A": "Mõnikord teen akna lahti.",
+      "B": "Иногда я открываю окно."
+    },
+    {
+      "A": "Siis tuleb tuppa värske õhk.",
+      "B": "Тогда в комнату входит свежий воздух."
+    },
+    {
+      "A": "Igal nädalal koristan oma tuba.",
+      "B": "Каждую неделю я убираю свою комнату."
+    },
+    {
+      "A": "Ma panen asjad oma kohale.",
+      "B": "Я кладу вещи на свои места."
+    },
+    {
+      "A": "Selles toas saan õppida ja puhata.",
+      "B": "В этой комнате я могу учиться и отдыхать."
+    },
+    {
+      "A": "Siin tunnen ma ennast koduselt.",
+      "B": "Здесь я чувствую себя как дома."
+    }
+  ]
+}

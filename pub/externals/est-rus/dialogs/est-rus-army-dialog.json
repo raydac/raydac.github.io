@@ -1,0 +1,205 @@
+{
+  "path": "Estonian-Russian/Dialogs",
+  "menuName": "In army / В армии по-эстонски",
+  "description": "Small Estonian-Russian army dialog with short military service and training phrases",
+  "langA": "Eesti",
+  "langB": "Русский",
+  "modules": [
+    "!IMAGES"
+  ],
+  "shuffled": false,
+  "inputEqu": [
+    {
+      "key": [
+        "a",
+        "A"
+      ],
+      "value": [
+        "ä",
+        "Ä"
+      ]
+    },
+    {
+      "key": [
+        "o",
+        "O"
+      ],
+      "value": [
+        "õ",
+        "Õ",
+        "ö",
+        "Ö"
+      ]
+    },
+    {
+      "key": [
+        "u",
+        "U"
+      ],
+      "value": [
+        "ü",
+        "Ü"
+      ]
+    },
+    {
+      "key": [
+        "е",
+        "Е",
+        "ё",
+        "Ё"
+      ],
+      "value": [
+        "е",
+        "Е",
+        "ё",
+        "Ё"
+      ]
+    }
+  ],
+  "lines": [
+    {
+      "A": "Tere hommikust, sõdur!",
+      "B": "Доброе утро, солдат!"
+    },
+    {
+      "A": "Tere hommikust, seersant!",
+      "B": "Доброе утро, сержант!"
+    },
+    {
+      "A": "Kas vorm on korras?",
+      "B": "Форма в порядке?"
+    },
+    {
+      "A": "Jah, vorm on puhas.",
+      "B": "Да, форма чистая."
+    },
+    {
+      "A": "Saapad peavad olema puhtad.",
+      "B": "Сапоги должны быть чистыми."
+    },
+    {
+      "A": "Ma puhastasin saapad eile.",
+      "B": "Я почистил сапоги вчера."
+    },
+    {
+      "A": "Pane kiiver pähe.",
+      "B": "Надень каску."
+    },
+    {
+      "A": "Kiiver on mul kaasas.",
+      "B": "Каска у меня с собой."
+    },
+    {
+      "A": "Kus on sinu varustus?",
+      "B": "Где твоё снаряжение?"
+    },
+    {
+      "A": "Minu varustus on kapis.",
+      "B": "Моё снаряжение в шкафу."
+    },
+    {
+      "A": "Täna on väljaõpe väljas.",
+      "B": "Сегодня обучение на улице."
+    },
+    {
+      "A": "Mis kell rühm koguneb?",
+      "B": "Во сколько собирается взвод?"
+    },
+    {
+      "A": "Rühm koguneb kell kaheksa.",
+      "B": "Взвод собирается в восемь."
+    },
+    {
+      "A": "Meie üksus läheb harjutusele.",
+      "B": "Наше подразделение идёт на учение."
+    },
+    {
+      "A": "Kas ma võtan kaardi kaasa?",
+      "B": "Мне взять карту с собой?"
+    },
+    {
+      "A": "Jah, võta kaart ja kompass.",
+      "B": "Да, возьми карту и компас."
+    },
+    {
+      "A": "Raadio peab olema laetud.",
+      "B": "Рация должна быть заряжена."
+    },
+    {
+      "A": "Ma kontrollin raadiot kohe.",
+      "B": "Я сейчас проверю рацию."
+    },
+    {
+      "A": "Kuula käsku tähelepanelikult.",
+      "B": "Слушай приказ внимательно."
+    },
+    {
+      "A": "Jah, ma saan aru.",
+      "B": "Да, я понимаю."
+    },
+    {
+      "A": "Kes on täna valves?",
+      "B": "Кто сегодня дежурит?"
+    },
+    {
+      "A": "Täna olen mina valves.",
+      "B": "Сегодня я дежурю."
+    },
+    {
+      "A": "Valvur seisab värava juures.",
+      "B": "Часовой стоит у ворот."
+    },
+    {
+      "A": "Kas luba on olemas?",
+      "B": "Разрешение есть?"
+    },
+    {
+      "A": "Jah, luba on olemas.",
+      "B": "Да, разрешение есть."
+    },
+    {
+      "A": "Relv peab olema ohutu.",
+      "B": "Оружие должно быть безопасным."
+    },
+    {
+      "A": "Ma kontrollin relva seersandi ees.",
+      "B": "Я проверю оружие перед сержантом."
+    },
+    {
+      "A": "Pärast harjutust teeme raporti.",
+      "B": "После учения мы сделаем рапорт."
+    },
+    {
+      "A": "Mida ma raportisse kirjutan?",
+      "B": "Что мне написать в рапорт?"
+    },
+    {
+      "A": "Kirjuta aeg, koht ja ülesanne.",
+      "B": "Напиши время, место и задачу."
+    },
+    {
+      "A": "Kas meditsiinipunkt on lähedal?",
+      "B": "Медпункт рядом?"
+    },
+    {
+      "A": "Jah, see on kasarmu kõrval.",
+      "B": "Да, он рядом с казармой."
+    },
+    {
+      "A": "Söökla avatakse kell kaksteist.",
+      "B": "Столовая открывается в двенадцать."
+    },
+    {
+      "A": "Pärast lõunat puhastame varustust.",
+      "B": "После обеда мы чистим снаряжение."
+    },
+    {
+      "A": "Õhtul on rivistus platsil.",
+      "B": "Вечером построение на плацу."
+    },
+    {
+      "A": "Selge, olen õigel ajal kohal.",
+      "B": "Понятно, я буду на месте вовремя."
+    }
+  ]
+}

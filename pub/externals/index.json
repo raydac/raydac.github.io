@@ -7,6 +7,9 @@
       "resource": "./est-rus/dialogs/est-rus-airport-dialog.json"
     },
     {
+      "resource": "./est-rus/dialogs/est-rus-army-dialog.json"
+    },
+    {
       "resource": "./est-rus/dialogs/est-rus-apteek-dialog.json"
     },
     {
@@ -53,6 +56,9 @@
     },
     {
       "resource": "./est-rus/monologs/est-rus-art-picture-monolog.json"
+    },
+    {
+      "resource": "./est-rus/monologs/est-rus-my-room-monolog.json"
     },
     {
       "resource": "./est-rus/monologs/est-rus-room-picture-monolog.json"
