@@ -1,0 +1,173 @@
+{
+  "path": "Estonian-Russian/Monologs",
+  "menuName": "Describing a park bench scene / Описание сцены на скамейке по-эстонски",
+  "description": "Estonian-Russian B1 picture-description monolog about a young girl and a young man sitting on a bench in a park",
+  "langA": "Eesti",
+  "langB": "Русский",
+  "modules": [
+    "!IMAGES"
+  ],
+  "shuffled": false,
+  "inputEqu": [
+    {
+      "key": [
+        "a",
+        "A"
+      ],
+      "value": [
+        "ä",
+        "Ä"
+      ]
+    },
+    {
+      "key": [
+        "o",
+        "O"
+      ],
+      "value": [
+        "õ",
+        "Õ",
+        "ö",
+        "Ö"
+      ]
+    },
+    {
+      "key": [
+        "u",
+        "U"
+      ],
+      "value": [
+        "ü",
+        "Ü"
+      ]
+    },
+    {
+      "key": [
+        "е",
+        "Е",
+        "ё",
+        "Ё"
+      ],
+      "value": [
+        "е",
+        "Е",
+        "ё",
+        "Ё"
+      ]
+    }
+  ],
+  "lines": [
+    {
+      "A": "Pildil on rahulik park.",
+      "B": "На картинке спокойный парк."
+    },
+    {
+      "A": "Pargi keskel on puidust pink.",
+      "B": "В середине парка деревянная скамейка."
+    },
+    {
+      "A": "Pingil istuvad noor tüdruk ja noor mees.",
+      "B": "На скамейке сидят молодая девушка и молодой мужчина."
+    },
+    {
+      "A": "Nad istuvad teineteise kõrval.",
+      "B": "Они сидят рядом друг с другом."
+    },
+    {
+      "A": "Tüdruk hoiab käes väikest raamatut.",
+      "B": "Девушка держит в руке маленькую книгу."
+    },
+    {
+      "A": "Noor mees vaatab tüdruku poole.",
+      "B": "Молодой мужчина смотрит в сторону девушки."
+    },
+    {
+      "A": "Tundub, et nad räägivad rahulikult.",
+      "B": "Кажется, они спокойно разговаривают."
+    },
+    {
+      "A": "Tüdruku näol on kerge naeratus.",
+      "B": "На лице девушки лёгкая улыбка."
+    },
+    {
+      "A": "Mees näib sõbralik ja tähelepanelik.",
+      "B": "Мужчина кажется дружелюбным и внимательным."
+    },
+    {
+      "A": "Pingi kõrval kasvab suur puu.",
+      "B": "Рядом со скамейкой растёт большое дерево."
+    },
+    {
+      "A": "Puu lehed on rohelised ja tihedad.",
+      "B": "Листья дерева зелёные и густые."
+    },
+    {
+      "A": "Puu vari langeb osaliselt pingile.",
+      "B": "Тень дерева частично падает на скамейку."
+    },
+    {
+      "A": "Taamal on näha jalutusrada.",
+      "B": "На заднем плане видна прогулочная дорожка."
+    },
+    {
+      "A": "Rajal kõnnib üks vanem inimene.",
+      "B": "По дорожке идёт один пожилой человек."
+    },
+    {
+      "A": "Vasakul on madalad põõsad.",
+      "B": "Слева низкие кусты."
+    },
+    {
+      "A": "Paremal kasvavad mõned lilled.",
+      "B": "Справа растут несколько цветов."
+    },
+    {
+      "A": "Lilled muudavad pargi rõõmsamaks.",
+      "B": "Цветы делают парк более радостным."
+    },
+    {
+      "A": "Ilm on soe ja meeldiv.",
+      "B": "Погода тёплая и приятная."
+    },
+    {
+      "A": "Taevas paistab hele ja selge.",
+      "B": "Небо выглядит светлым и ясным."
+    },
+    {
+      "A": "Pildil ei ole tugevat tuult.",
+      "B": "На картинке нет сильного ветра."
+    },
+    {
+      "A": "Kõik tundub vaikne ja turvaline.",
+      "B": "Всё кажется тихим и безопасным."
+    },
+    {
+      "A": "Võib-olla on see kevadine pärastlõuna.",
+      "B": "Возможно, это весенний день после обеда."
+    },
+    {
+      "A": "Noored võivad olla head sõbrad.",
+      "B": "Молодые люди могут быть хорошими друзьями."
+    },
+    {
+      "A": "Võib ka olla, et nad õpivad koos.",
+      "B": "Также может быть, что они учатся вместе."
+    },
+    {
+      "A": "Raamat võib olla nende vestluse teema.",
+      "B": "Книга может быть темой их разговора."
+    },
+    {
+      "A": "See stseen jätab sooja mulje.",
+      "B": "Эта сцена оставляет тёплое впечатление."
+    },
+    {
+      "A": "Pilt sobib hästi pargi kirjeldamiseks.",
+      "B": "Картинка хорошо подходит для описания парка."
+    },
+    {
+      "A": "Sellist pilti on lihtne ette kujutada.",
+      "B": "Такую картинку легко представить."
+    }
+  ]
+}

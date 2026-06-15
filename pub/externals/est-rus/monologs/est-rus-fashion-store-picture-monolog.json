@@ -1,0 +1,173 @@
+{
+  "path": "Estonian-Russian/Monologs",
+  "menuName": "Describing a fashion store / Описание магазина одежды по-эстонски",
+  "description": "Estonian-Russian B1 picture-description monolog about a fashion store and clothes",
+  "langA": "Eesti",
+  "langB": "Русский",
+  "modules": [
+    "!IMAGES"
+  ],
+  "shuffled": false,
+  "inputEqu": [
+    {
+      "key": [
+        "a",
+        "A"
+      ],
+      "value": [
+        "ä",
+        "Ä"
+      ]
+    },
+    {
+      "key": [
+        "o",
+        "O"
+      ],
+      "value": [
+        "õ",
+        "Õ",
+        "ö",
+        "Ö"
+      ]
+    },
+    {
+      "key": [
+        "u",
+        "U"
+      ],
+      "value": [
+        "ü",
+        "Ü"
+      ]
+    },
+    {
+      "key": [
+        "е",
+        "Е",
+        "ё",
+        "Ё"
+      ],
+      "value": [
+        "е",
+        "Е",
+        "ё",
+        "Ё"
+      ]
+    }
+  ],
+  "lines": [
+    {
+      "A": "Pildil on väike rõivapood.",
+      "B": "На картинке маленький магазин одежды."
+    },
+    {
+      "A": "Poe keskel seisab suur peegel.",
+      "B": "В середине магазина стоит большое зеркало."
+    },
+    {
+      "A": "Peegli ees seisab noor naine.",
+      "B": "Перед зеркалом стоит молодая женщина."
+    },
+    {
+      "A": "Ta proovib selga heledat mantlit.",
+      "B": "Она примеряет светлое пальто."
+    },
+    {
+      "A": "Mantel sobib talle hästi.",
+      "B": "Пальто ей хорошо подходит."
+    },
+    {
+      "A": "Tema jalas on mustad saapad.",
+      "B": "На ней чёрные сапоги."
+    },
+    {
+      "A": "Tema kaelas on õhuke sall.",
+      "B": "На её шее тонкий шарф."
+    },
+    {
+      "A": "Paremal seisab sõbralik müüja.",
+      "B": "Справа стоит дружелюбный продавец."
+    },
+    {
+      "A": "Müüja hoiab käes sinist kleiti.",
+      "B": "Продавец держит в руке синее платье."
+    },
+    {
+      "A": "Vasakul on pikk riidenagi.",
+      "B": "Слева длинная вешалка для одежды."
+    },
+    {
+      "A": "Riidenagil ripuvad jakid ja seelikud.",
+      "B": "На вешалке висят куртки и юбки."
+    },
+    {
+      "A": "Seinal on suur moeplakat.",
+      "B": "На стене большой модный плакат."
+    },
+    {
+      "A": "Plakatil on modell punases kleidis.",
+      "B": "На плакате модель в красном платье."
+    },
+    {
+      "A": "Taamal vaatab mees tumedat ülikonda.",
+      "B": "На заднем плане мужчина смотрит тёмный костюм."
+    },
+    {
+      "A": "Ülikond näeb välja pidulik.",
+      "B": "Костюм выглядит нарядным."
+    },
+    {
+      "A": "Poes on palju erinevaid värve.",
+      "B": "В магазине много разных цветов."
+    },
+    {
+      "A": "Mõned riided on lihtsad ja mugavad.",
+      "B": "Некоторая одежда простая и удобная."
+    },
+    {
+      "A": "Mõned riided on elegantsed.",
+      "B": "Некоторая одежда элегантная."
+    },
+    {
+      "A": "Naine valib rahulikult uusi riideid.",
+      "B": "Женщина спокойно выбирает новую одежду."
+    },
+    {
+      "A": "Ta mõtleb, mida osta.",
+      "B": "Она думает, что купить."
+    },
+    {
+      "A": "Tema sõbranna istub väikesel pingil.",
+      "B": "Её подруга сидит на маленькой скамейке."
+    },
+    {
+      "A": "Sõbranna annab talle nõu.",
+      "B": "Подруга даёт ей совет."
+    },
+    {
+      "A": "Mulle tundub, et nad tunnevad moodi hästi.",
+      "B": "Мне кажется, они хорошо разбираются в моде."
+    },
+    {
+      "A": "Pood on puhas ja valgusküllane.",
+      "B": "Магазин чистый и светлый."
+    },
+    {
+      "A": "Riiulitel on kingad, kotid ja mütsid.",
+      "B": "На полках обувь, сумки и шапки."
+    },
+    {
+      "A": "See pilt õpetab kirjeldama riideid.",
+      "B": "Эта картинка учит описывать одежду."
+    },
+    {
+      "A": "Selline teema on igapäevaelus kasulik.",
+      "B": "Такая тема полезна в повседневной жизни."
+    },
+    {
+      "A": "Pilt jätab stiilse ja meeldiva mulje.",
+      "B": "Картинка оставляет стильное и приятное впечатление."
+    }
+  ]
+}

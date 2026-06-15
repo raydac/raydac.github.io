@@ -58,7 +58,13 @@
       "resource": "./est-rus/monologs/est-rus-art-picture-monolog.json"
     },
     {
+      "resource": "./est-rus/monologs/est-rus-fashion-store-picture-monolog.json"
+    },
+    {
       "resource": "./est-rus/monologs/est-rus-my-room-monolog.json"
+    },
+    {
+      "resource": "./est-rus/monologs/est-rus-park-bench-picture-monolog.json"
     },
     {
       "resource": "./est-rus/monologs/est-rus-room-picture-monolog.json"
