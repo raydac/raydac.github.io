@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Igor Maznitsa — CV</title>
+    <meta name="description" content="CV of Igor Maznitsa, senior Java engineer in Tallinn. Playtech Live, JRebel, and open-source JVM tools.">
+    <meta name="author" content="Igor Maznitsa">
+    <link rel="shortcut icon" href="images/ico.png">
+    <style>
+        :root {
+            --ink: #1c1916;
+            --muted: #4a453f;
+            --line: #c8bfb2;
+            --accent: #1e3a4c;
+            --paper: #f4f0e8;
+        }
+
+        * { box-sizing: border-box; }
+
+        html { font-size: 16px; }
+
+        body {
+            margin: 0;
+            color: var(--ink);
+            background: var(--paper);
+            font-family: "Liberation Sans", "Nimbus Sans", "Helvetica Neue", Arial, sans-serif;
+            font-size: 10.75pt;
+            line-height: 1.38;
+        }
+
+        a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+        a:hover { text-decoration-thickness: 2px; }
+
+        .sheet {
+            max-width: 48rem;
+            margin: 0 auto;
+            padding: 1.6rem 1.4rem 2.4rem;
+        }
+
+        header.who {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 0.4rem 1.5rem;
+            align-items: end;
+            padding-bottom: 0.7rem;
+            border-bottom: 2px solid var(--accent);
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 1.7rem;
+            font-weight: 700;
+            letter-spacing: 0.01em;
+            line-height: 1.05;
+        }
+
+        .role-line {
+            margin: 0.2rem 0 0;
+            color: var(--accent);
+            font-size: 0.98rem;
+            font-weight: 650;
+        }
+
+        .contacts {
+            margin: 0;
+            padding: 0;
+            list-style: none;
+            text-align: right;
+            font-size: 0.86rem;
+            line-height: 1.45;
+        }
+
+        .contacts a { color: var(--ink); text-decoration: none; }
+        .contacts a:hover { text-decoration: underline; }
+
+        .facts {
+            margin: 0.55rem 0 0;
+            color: var(--muted);
+            font-size: 0.86rem;
+        }
+
+        h2 {
+            margin: 0.95rem 0 0.35rem;
+            padding-bottom: 0.12rem;
+            border-bottom: 1px solid var(--line);
+            color: var(--accent);
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        p { margin: 0.3rem 0; }
+
+        .summary { margin-top: 0.7rem; }
+
+        .job { margin: 0.55rem 0 0.15rem; }
+        .job h3 { margin: 0; font-size: 1rem; font-weight: 700; }
+        .meta {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            margin: 0.05rem 0 0.25rem;
+            color: var(--muted);
+            font-size: 0.86rem;
+        }
+        .org { color: var(--ink); font-weight: 650; }
+
+        ul { margin: 0.2rem 0 0.35rem; padding-left: 1.1rem; }
+        li { margin: 0.12rem 0; }
+        li::marker { color: var(--accent); }
+
+        .earlier { list-style: none; padding-left: 0; margin-top: 0.25rem; }
+        .earlier li {
+            display: grid;
+            grid-template-columns: 6.2rem 1fr;
+            gap: 0.35rem 0.7rem;
+            margin: 0.22rem 0;
+        }
+        .years {
+            color: var(--muted);
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        .oss { list-style: none; padding-left: 0; }
+        .oss li { margin: 0.28rem 0; }
+        .oss a { font-weight: 650; text-decoration: none; }
+        .oss a:hover { text-decoration: underline; }
+
+        .skills { margin: 0.2rem 0 0; }
+        .skills div { margin: 0.16rem 0; }
+        .skills strong {
+            display: inline-block;
+            min-width: 6.4rem;
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        .foot {
+            display: grid;
+            grid-template-columns: 1.15fr 1fr;
+            gap: 1.2rem;
+        }
+
+        @media (max-width: 640px) {
+            header.who { grid-template-columns: 1fr; }
+            .contacts { text-align: left; margin-top: 0.45rem; }
+            .meta { flex-direction: column; gap: 0; }
+            .earlier li { grid-template-columns: 1fr; gap: 0; }
+            .foot { grid-template-columns: 1fr; gap: 0; }
+            .skills strong { min-width: 0; display: block; }
+        }
+
+        @page { size: A4; margin: 11mm 13mm; }
+
+        @media print {
+            html { font-size: 15px; }
+            body { background: #fff; font-size: 10.2pt; line-height: 1.32; }
+            .sheet { max-width: none; padding: 0; }
+            a, .contacts a { color: var(--ink); text-decoration: none; }
+            h2 { margin-top: 0.62rem; break-after: avoid; }
+            .job, .earlier li, .oss li, .foot { break-inside: avoid; }
+            .summary { break-inside: avoid; }
+            .portfolio { break-before: page; }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="sheet">
+        <header class="who">
+            <div>
+                <h1>Igor Maznitsa</h1>
+                <p class="role-line">Senior Java Engineer</p>
+            </div>
+            <ul class="contacts">
+                <li><a href="mailto:igor.maznitsa@igormaznitsa.com">igor.maznitsa@igormaznitsa.com</a></li>
+                <li>Tallinn, Estonia</li>
+                <li><a href="https://www.linkedin.com/in/igormaznitsa/">linkedin.com/in/igormaznitsa</a></li>
+                <li><a href="https://github.com/raydac">github.com/raydac</a></li>
+                <li><a href="https://www.igormaznitsa.com">igormaznitsa.com</a></li>
+            </ul>
+        </header>
+        <p class="facts">Born 1975 · Citizenship: Russian Federation · Long-term temporary residence permit in Estonia, with the right to work there</p>
+
+        <p class="summary">I am a skilled senior Java engineer. I taught myself to program and have worked on live services, developer tools, mobile games, and server systems. I like learning new technologies and different ways to build software. I publish open-source projects and keep them running for years. My hobbies are programming and reading books.</p>
+
+        <h2>Experience</h2>
+
+        <article class="job">
+            <h3>Senior Java Developer</h3>
+            <p class="meta"><span class="org">Playtech Estonia OÜ — Playtech Live, Tallinn</span><span>March 2018 – present</span></p>
+            <p>Working with the team on:</p>
+            <ul>
+                <li>parts of the live test-automation system</li>
+                <li>parts of the live statistics system</li>
+                <li>a bot for dealer training and for testing live environments</li>
+                <li>a tool the QA team uses to control camera alignment</li>
+            </ul>
+        </article>
+
+        <article class="job">
+            <h3>Senior Product Engineer</h3>
+            <p class="meta"><span class="org">ZeroTurnaround / Perforce — JRebel, Tallinn</span><span>January 2013 – February 2018</span></p>
+            <p>JRebel reloads changed Java classes in a running JVM, so a developer does not have to redeploy.</p>
+            <ul>
+                <li>Part of the team on the JRebel integration for IntelliJ IDEA and NetBeans.</li>
+                <li>Part of the team on automated tests for JRebel against the Java Debug Interface (JDI).</li>
+            </ul>
+        </article>
+
+        <h2>Earlier experience</h2>
+        <ul class="earlier">
+            <li><span class="years">2012</span><span><strong>Principal engineer, co-founder</strong>, Raydac Research Group. With the team, a system that delivered TV channels to set-top boxes.</span></li>
+            <li><span class="years">2011 – 2012</span><span><strong>Senior software engineer</strong>, F-Secure. Took part in F-Secure Policy Manager.</span></li>
+            <li><span class="years">2010 – 2011</span><span><strong>Software engineer</strong>, Speech Technology Center. Voice interface for an experimental Sberbank ATM, a speech-recognition server, and work on a large biometric system.</span></li>
+            <li><span class="years">2003 – 2010</span><span><strong>Senior Java developer and project manager, co-founder</strong>, Raydac Research Group. J2ME and iTV games, tools for building the phone apps, server systems, and customer work.</span></li>
+            <li><span class="years">2002 – 2003</span><span><strong>Senior Java developer and team lead</strong>, TekLabs. Led the team that made the J2ME games.</span></li>
+            <li><span class="years">2000 – 2002</span><span><strong>Software engineer</strong>, INFON, Ru-Soft, and Concept-Software. J2ME games at E3 2001 (Battleships, Sudden Strike), their servers, Java applets, SMS handling, and a live voting server.</span></li>
+            <li><span class="years">1999 – 2000</span><span><strong>Software engineer</strong>, Otis Elevator.</span></li>
+        </ul>
+
+        <div class="portfolio">
+        <h2>Open source</h2>
+        <ul class="oss">
+            <li><a href="https://github.com/raydac/netbeans-mmd-plugin">SciaReto</a> — mind-map editor for NetBeans and IntelliJ IDEA.</li>
+            <li><a href="https://github.com/raydac/java-binary-block-parser">JBBP</a> — library for reading binary data in Java and Android.</li>
+            <li><a href="https://github.com/raydac/java-comment-preprocessor">JCP</a> — preprocessor for source files with C-style comments. It runs as a Maven plugin, a Gradle plugin, or an Ant task.</li>
+            <li><a href="https://github.com/raydac/zxpoly">ZX-Poly</a> — ZX Spectrum design with several CPUs.</li>
+            <li><a href="https://github.com/raydac/nano-vllm-java">nano-vllm-java</a> — runs small AI models on the CPU, written in pure Java for JDK 21.</li>
+        </ul>
+
+        <h2>Skills</h2>
+        <div class="skills">
+            <div><strong>Java</strong> Java Core, Spring Boot, Apache Kafka, Kafka Streams, JVM, bytecode</div>
+            <div><strong>Also</strong> Go, JavaScript, C, C++</div>
+            <div><strong>Work</strong> Microservices, IDE integrations (IntelliJ IDEA, NetBeans), test automation, live services</div>
+            <div><strong>Tools</strong> IntelliJ IDEA, Cursor, NetBeans, Maven, Git</div>
+        </div>
+
+        <div class="foot">
+            <section>
+                <h2>Education</h2>
+                <p><strong>Leningrad Radio Technical School</strong>, 1990 – 1994<br>
+                Radio engineer, specialization 2301.</p>
+            </section>
+            <section>
+                <h2>Languages</h2>
+                <p>Russian — native<br>
+                English — professional working proficiency</p>
+            </section>
+        </div>
+        </div>
+    </main>
+</body>
+
+</html>
