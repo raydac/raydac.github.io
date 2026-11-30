@@ -131,13 +131,14 @@
         .oss a:hover { text-decoration: underline; }
 
         .skills { margin: 0.2rem 0 0; }
-        .skills div { margin: 0.16rem 0; }
-        .skills strong {
-            display: inline-block;
-            min-width: 6.4rem;
-            color: var(--accent);
-            font-weight: 700;
+        .skills div {
+            display: grid;
+            grid-template-columns: 12.4rem 1fr;
+            gap: 0.15rem 0.6rem;
+            margin: 0.16rem 0;
         }
+        .skills strong { color: var(--accent); font-weight: 700; }
+        .oss-note { margin: 0.45rem 0 0; }
 
         .foot {
             display: grid;
@@ -151,7 +152,7 @@
             .meta { flex-direction: column; gap: 0; }
             .earlier li { grid-template-columns: 1fr; gap: 0; }
             .foot { grid-template-columns: 1fr; gap: 0; }
-            .skills strong { min-width: 0; display: block; }
+            .skills div { grid-template-columns: 1fr; }
         }
 
         @page { size: A4; margin: 11mm 13mm; }
@@ -186,7 +187,7 @@
         </header>
         <p class="facts">Born 1975 · Citizenship: Russian Federation · Long-term temporary residence permit in Estonia, with the right to work there</p>
 
-        <p class="summary">I am a skilled senior Java engineer. I taught myself to program and have worked on live services, developer tools, mobile games, and server systems. I like learning new technologies and different ways to build software. I publish open-source projects and keep them running for years. My hobbies are programming and reading books.</p>
+        <p class="summary">Senior Java Engineer with 20+ years of professional software development experience. Specializing in Java, JVM technologies, backend systems and developer tools. Experienced in developing and maintaining production applications, test automation systems and complex software solutions. Active open-source developer and maintainer of several Java projects.</p>
 
         <h2>Experience</h2>
 
@@ -199,6 +200,7 @@
                 <li>parts of the live statistics system</li>
                 <li>a bot for dealer training and for testing live environments</li>
                 <li>a tool the QA team uses to control camera alignment</li>
+                <li>DSL-based solutions for different microservices</li>
             </ul>
         </article>
 
@@ -221,24 +223,26 @@
             <li><span class="years">2002 – 2003</span><span><strong>Senior Java developer and team lead</strong>, TekLabs. Led the team that made the J2ME games.</span></li>
             <li><span class="years">2000 – 2002</span><span><strong>Software engineer</strong>, INFON, Ru-Soft, and Concept-Software. J2ME games at E3 2001 (Battleships, Sudden Strike), their servers, Java applets, SMS handling, and a live voting server.</span></li>
             <li><span class="years">1999 – 2000</span><span><strong>Software engineer</strong>, Otis Elevator.</span></li>
+            <li><span class="years">1997 – 1999</span><span><strong>Junior programming engineer</strong>, ITM Ltd.</span></li>
         </ul>
 
         <div class="portfolio">
-        <h2>Open source</h2>
+        <h2>Open-source projects</h2>
         <ul class="oss">
-            <li><a href="https://github.com/raydac/netbeans-mmd-plugin">SciaReto</a> — mind-map editor for NetBeans and IntelliJ IDEA.</li>
-            <li><a href="https://github.com/raydac/java-binary-block-parser">JBBP</a> — library for reading binary data in Java and Android.</li>
-            <li><a href="https://github.com/raydac/java-comment-preprocessor">JCP</a> — preprocessor for source files with C-style comments. It runs as a Maven plugin, a Gradle plugin, or an Ant task.</li>
-            <li><a href="https://github.com/raydac/zxpoly">ZX-Poly</a> — ZX Spectrum design with several CPUs.</li>
-            <li><a href="https://github.com/raydac/nano-vllm-java">nano-vllm-java</a> — runs small AI models on the CPU, written in pure Java for JDK 21.</li>
+            <li><a href="https://github.com/raydac/nano-vllm-java">nano-vllm-java</a> — pure Java library for local LLM inference and AI model integration.</li>
+            <li><a href="https://github.com/raydac/java-binary-block-parser">JBBP</a> — lightweight Java library for binary and bit-level data parsing.</li>
+            <li><a href="https://github.com/raydac/JProl">JProl</a> — Edinburgh-style Prolog engine for the JVM.</li>
+            <li><a href="https://github.com/raydac/j2z80">J2Z80</a> — Java bytecode translator targeting Z80 processors.</li>
         </ul>
+        <p class="oss-note">Maintainer of multiple open-source projects published through Maven Central.</p>
 
         <h2>Skills</h2>
         <div class="skills">
-            <div><strong>Java</strong> Java Core, Spring Boot, Apache Kafka, Kafka Streams, JVM, bytecode</div>
-            <div><strong>Also</strong> Go, JavaScript, C, C++</div>
-            <div><strong>Work</strong> Microservices, IDE integrations (IntelliJ IDEA, NetBeans), test automation, live services</div>
-            <div><strong>Tools</strong> IntelliJ IDEA, Cursor, NetBeans, Maven, Git</div>
+            <div><strong>Languages</strong> Java, SQL, JavaScript</div>
+            <div><strong>Java ecosystem</strong> JVM, Spring, Hibernate, Maven, Gradle</div>
+            <div><strong>Backend</strong> REST APIs, microservices, distributed systems</div>
+            <div><strong>Messaging and databases</strong> Kafka, relational databases</div>
+            <div><strong>Tools</strong> Git, IntelliJ IDEA, Linux, Docker</div>
         </div>
 
         <div class="foot">
