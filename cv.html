@@ -146,6 +146,47 @@
             gap: 1.2rem;
         }
 
+        .export-bar {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 0.75rem;
+            max-width: 48rem;
+            margin: 0 auto;
+            padding: 0.7rem 1.4rem 0.35rem;
+            background: var(--paper);
+        }
+
+        .export-bar button {
+            appearance: none;
+            border: 1px solid var(--accent);
+            background: var(--accent);
+            color: #fff;
+            font: inherit;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            padding: 0.38rem 0.72rem;
+            cursor: pointer;
+        }
+
+        .export-bar button:hover { background: #163044; }
+        .export-bar button:disabled { cursor: progress; opacity: 0.7; }
+
+        .export-bar button:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        .export-status {
+            margin: 0;
+            color: #8a3b2a;
+            font-size: 0.82rem;
+        }
+
         @media (max-width: 640px) {
             header.who { grid-template-columns: 1fr; }
             .contacts { text-align: left; margin-top: 0.45rem; }
@@ -160,6 +201,7 @@
         @media print {
             html { font-size: 15px; }
             body { background: #fff; font-size: 10.2pt; line-height: 1.32; }
+            .export-bar { display: none; }
             .sheet { max-width: none; padding: 0; }
             a, .contacts a { color: var(--ink); text-decoration: none; }
             h2 { margin-top: 0.62rem; break-after: avoid; }
@@ -171,6 +213,10 @@
 </head>
 
 <body>
+    <div class="export-bar">
+        <p id="save-pdf-status" class="export-status" role="status" hidden></p>
+        <button type="button" id="save-pdf">Save as PDF</button>
+    </div>
     <main class="sheet">
         <header class="who">
             <div>
@@ -257,6 +303,426 @@
         </div>
         </div>
     </main>
+    <script>
+        (() => {
+            const LIBRARY = "js/jspdf.umd.min.js";
+            const FILE_NAME = "Igor-Maznitsa-CV.pdf";
+
+            const INK = [28, 25, 22];
+            const MUTED = [74, 69, 63];
+            const ACCENT = [30, 58, 76];
+            const RULE = [200, 191, 178];
+            const MM = 25.4 / 72;
+
+            const button = document.querySelector("#save-pdf");
+            const status = document.querySelector("#save-pdf-status");
+
+            button.addEventListener("click", () => {
+                savePdf().catch(reportFailure);
+            });
+
+            async function savePdf() {
+                button.disabled = true;
+                button.setAttribute("aria-busy", "true");
+                status.hidden = true;
+                status.textContent = "";
+                const label = button.textContent;
+                button.textContent = "Saving…";
+                try {
+                    const JsPdf = await loadLibrary();
+                    new CvDocument(JsPdf).render(document.querySelector("main.sheet")).save(FILE_NAME);
+                } finally {
+                    button.textContent = label;
+                    button.disabled = false;
+                    button.removeAttribute("aria-busy");
+                }
+            }
+
+            function reportFailure(error) {
+                console.error(error);
+                status.textContent = "Could not save the PDF. Try again.";
+                status.hidden = false;
+            }
+
+            function loadLibrary() {
+                if (window.jspdf && window.jspdf.jsPDF) return Promise.resolve(window.jspdf.jsPDF);
+                return new Promise((resolve, reject) => {
+                    const script = document.createElement("script");
+                    script.src = LIBRARY;
+                    script.onload = () => {
+                        if (window.jspdf && window.jspdf.jsPDF) resolve(window.jspdf.jsPDF);
+                        else reject(new Error("PDF library did not start"));
+                    };
+                    script.onerror = () => reject(new Error("PDF library did not load"));
+                    document.head.appendChild(script);
+                });
+            }
+
+            function normalize(value) {
+                return value
+                    .replace(/\u00a0/g, " ")
+                    .replace(/[\u2012\u2013\u2014\u2015]/g, "-")
+                    .replace(/\s+/g, " ");
+            }
+
+            function runsFrom(element) {
+                const runs = [];
+                const walk = (node, bold, href) => {
+                    node.childNodes.forEach((child) => {
+                        if (child.nodeType === Node.TEXT_NODE) {
+                            const text = normalize(child.textContent);
+                            if (text) runs.push({ text, bold, href });
+                            return;
+                        }
+                        if (child.nodeName === "BR") {
+                            runs.push({ break: true });
+                            return;
+                        }
+                        if (child.nodeType !== Node.ELEMENT_NODE) return;
+                        walk(
+                            child,
+                            bold || child.nodeName === "STRONG" || child.nodeName === "B" || child.nodeName === "A",
+                            href || (child.nodeName === "A" ? child.href : null)
+                        );
+                    });
+                };
+                walk(element, false, null);
+                return runs;
+            }
+
+            function leading(size, factor) {
+                return size * MM * factor;
+            }
+
+            class CvDocument {
+                constructor(JsPdf) {
+                    this.doc = new JsPdf({ unit: "mm", format: "a4", compress: true });
+                    this.left = 14;
+                    this.right = 196;
+                    this.width = this.right - this.left;
+                    this.top = 14;
+                    this.bottom = 284;
+                    this.y = this.top;
+                    this.doc.setProperties({
+                        title: "Igor Maznitsa - CV",
+                        author: "Igor Maznitsa",
+                        subject: "Curriculum vitae",
+                        keywords: "Java, JVM, senior engineer, Tallinn",
+                        creator: "igormaznitsa.com"
+                    });
+                    this.doc.setDisplayMode("fullpage", "continuous");
+                }
+
+                render(sheet) {
+                    [...sheet.children].forEach((child) => this.block(child));
+                    this.numberPages();
+                    return this.doc;
+                }
+
+                block(element) {
+                    if (element.matches("header.who")) this.drawHeader(element);
+                    else if (element.matches("article.job")) this.drawJob(element);
+                    else if (element.matches("ul.earlier")) this.drawEarlier(element);
+                    else if (element.matches("ul.oss")) this.drawProjects(element);
+                    else if (element.matches(".skills")) this.drawSkills(element);
+                    else if (element.matches(".foot")) this.drawColumns(element);
+                    else if (element.matches(".portfolio")) this.drawPortfolio(element);
+                    else if (element.matches("h2")) this.drawHeading(element.textContent);
+                    else if (element.matches("p")) this.drawParagraph(element);
+                }
+
+                drawHeader(element) {
+                    const name = normalize(element.querySelector("h1").textContent).trim();
+                    const role = normalize(element.querySelector(".role-line").textContent).trim();
+                    const contacts = [...element.querySelectorAll(".contacts a")].map((link) => ({
+                        label: normalize(link.textContent).trim(),
+                        href: link.href
+                    }));
+                    const nameLead = leading(18, 1.02);
+                    const roleLead = leading(11, 1.15);
+                    const contactLead = leading(9, 1.38);
+                    const leftHeight = nameLead + 1.3 + roleLead;
+                    const rightHeight = contacts.length * contactLead;
+                    const blockHeight = Math.max(leftHeight, rightHeight);
+
+                    this.keep(blockHeight + 6);
+                    this.style(18, "bold", INK);
+                    this.doc.text(name, this.left, this.y + (blockHeight - leftHeight), { baseline: "top" });
+                    this.style(11, "bold", ACCENT);
+                    this.doc.text(role, this.left, this.y + (blockHeight - leftHeight) + nameLead + 1.3, { baseline: "top" });
+
+                    let contactY = this.y + (blockHeight - rightHeight);
+                    contacts.forEach((contact) => {
+                        this.style(9, "normal", INK);
+                        const width = this.doc.getTextWidth(contact.label);
+                        const x = this.right - width;
+                        this.doc.text(contact.label, x, contactY, { baseline: "top" });
+                        this.doc.link(x, contactY, width, contactLead, { url: contact.href });
+                        contactY += contactLead;
+                    });
+
+                    this.y += blockHeight + 2.1;
+                    this.doc.setDrawColor(...ACCENT);
+                    this.doc.setLineWidth(0.5);
+                    this.doc.line(this.left, this.y, this.right, this.y);
+                    this.y += 3;
+                }
+
+                drawParagraph(element) {
+                    const facts = element.classList.contains("facts");
+                    this.drawRich(runsFrom(element), this.left, this.width, facts ? 9 : 10.25, facts ? MUTED : INK, 1.34);
+                    this.y += facts ? 2.6 : 0.7;
+                }
+
+                drawHeading(text, x = this.left, width = this.width) {
+                    const label = normalize(text).trim().toUpperCase();
+                    if (this.y > this.top + 0.5) this.y += 3.4;
+                    const lead = leading(9, 1.15);
+                    this.keep(lead + 3.2);
+                    this.style(9, "bold", ACCENT);
+                    this.doc.text(label, x, this.y, { baseline: "top", charSpace: 0.3 });
+                    this.y += lead + 0.7;
+                    this.doc.setDrawColor(...RULE);
+                    this.doc.setLineWidth(0.2);
+                    this.doc.line(x, this.y, x + width, this.y);
+                    this.y += 2.3;
+                }
+
+                drawJob(article) {
+                    const title = normalize(article.querySelector("h3").textContent).trim();
+                    const org = normalize(article.querySelector(".org").textContent).trim();
+                    const dates = normalize(article.querySelector(".meta").lastElementChild.textContent).trim();
+                    const intros = [...article.querySelectorAll(":scope > p:not(.meta)")];
+                    const bullets = [...article.querySelectorAll(":scope > ul > li")];
+
+                    this.keep(leading(11, 1.15) + leading(9.5, 1.25) + 6);
+                    this.style(11, "bold", INK);
+                    this.doc.text(title, this.left, this.y, { baseline: "top" });
+                    this.y += leading(11, 1.2);
+
+                    this.style(9.5, "normal", MUTED);
+                    const dateWidth = this.doc.getTextWidth(dates);
+                    const orgLines = this.wrapPlain(org, this.width - dateWidth - 4, 9.5, true);
+                    const metaLead = leading(9.5, 1.25);
+                    this.keep(orgLines.length * metaLead);
+                    this.style(9.5, "bold", INK);
+                    orgLines.forEach((line, index) => {
+                        this.doc.text(line, this.left, this.y + index * metaLead, { baseline: "top" });
+                    });
+                    this.style(9.5, "normal", MUTED);
+                    this.doc.text(dates, this.right - dateWidth, this.y, { baseline: "top" });
+                    this.y += orgLines.length * metaLead + 1.2;
+
+                    intros.forEach((intro) => {
+                        this.drawRich(runsFrom(intro), this.left, this.width, 10.25, INK, 1.34);
+                        this.y += 0.5;
+                    });
+                    bullets.forEach((item) => this.drawBullet(item));
+                    this.y += 1.8;
+                }
+
+                drawBullet(item) {
+                    const size = 10.25;
+                    const lead = leading(size, 1.32);
+                    const indent = 4.3;
+                    const lines = this.layoutRuns(runsFrom(item), this.width - indent, size);
+                    this.keep(lines.length * lead);
+                    this.doc.setFillColor(...ACCENT);
+                    this.doc.circle(this.left + 1.15, this.y + size * MM * 0.38, 0.45, "F");
+                    this.drawLines(lines, this.left + indent, size, lead, INK);
+                    this.y += 0.25;
+                }
+
+                drawEarlier(list) {
+                    const yearWidth = 30;
+                    [...list.children].forEach((item) => {
+                        const years = normalize(item.querySelector(".years").textContent).trim();
+                        const lines = this.layoutRuns(runsFrom(item.querySelector(".years").nextElementSibling), this.width - yearWidth, 10.25);
+                        const lead = leading(10.25, 1.32);
+                        this.keep(lines.length * lead + 0.8);
+                        this.style(10.25, "normal", MUTED);
+                        this.doc.text(years, this.left, this.y, { baseline: "top" });
+                        this.drawLines(lines, this.left + yearWidth, 10.25, lead, INK);
+                        this.y += 1.05;
+                    });
+                }
+
+                drawPortfolio(element) {
+                    if (this.y > this.top + 0.5) this.doc.addPage();
+                    this.y = this.top;
+                    [...element.children].forEach((child) => this.block(child));
+                }
+
+                drawProjects(list) {
+                    [...list.children].forEach((item) => {
+                        this.drawRich(runsFrom(item), this.left, this.width, 10.25, INK, 1.34);
+                        this.y += 1.15;
+                    });
+                }
+
+                drawSkills(element) {
+                    const rows = [...element.children];
+                    const size = 10.25;
+                    const lead = leading(size, 1.32);
+                    this.style(size, "bold", ACCENT);
+                    const labelWidth = Math.max(...rows.map((row) => this.doc.getTextWidth(normalize(row.querySelector("strong").textContent).trim()))) + 3.5;
+                    rows.forEach((row) => {
+                        const label = normalize(row.querySelector("strong").textContent).trim();
+                        const value = normalize([...row.childNodes]
+                            .filter((node) => node.nodeName !== "STRONG")
+                            .map((node) => node.textContent)
+                            .join("")).trim();
+                        const lines = this.wrapPlain(value, this.width - labelWidth, size, false);
+                        this.keep(lines.length * lead);
+                        this.style(size, "bold", ACCENT);
+                        this.doc.text(label, this.left, this.y, { baseline: "top" });
+                        this.style(size, "normal", INK);
+                        lines.forEach((line, index) => {
+                            this.doc.text(line, this.left + labelWidth, this.y + index * lead, { baseline: "top" });
+                        });
+                        this.y += lines.length * lead + 0.45;
+                    });
+                }
+
+                drawColumns(element) {
+                    const sections = [...element.children];
+                    const gap = 8;
+                    const columnWidth = (this.width - gap) / 2;
+                    const start = this.y;
+                    let lowest = start;
+                    sections.forEach((section, index) => {
+                        this.y = start;
+                        const x = this.left + index * (columnWidth + gap);
+                        this.drawHeading(section.querySelector("h2").textContent, x, columnWidth);
+                        this.drawRich(runsFrom(section.querySelector("p")), x, columnWidth, 10.25, INK, 1.34);
+                        lowest = Math.max(lowest, this.y);
+                    });
+                    this.y = lowest;
+                }
+
+                drawRich(runs, x, width, size, color, factor) {
+                    const lines = this.layoutRuns(runs, width, size);
+                    if (!lines.length) return;
+                    this.drawLines(lines, x, size, leading(size, factor), color);
+                }
+
+                drawLines(lines, x, size, lead, color) {
+                    lines.forEach((line) => {
+                        this.keep(lead);
+                        let cursor = x;
+                        line.forEach((segment) => {
+                            this.style(size, segment.bold ? "bold" : "normal", segment.href ? ACCENT : color);
+                            this.doc.text(segment.text, cursor, this.y, { baseline: "top" });
+                            if (segment.href) this.doc.link(cursor, this.y, segment.width, lead, { url: segment.href });
+                            cursor += segment.width;
+                        });
+                        this.y += lead;
+                    });
+                }
+
+                layoutRuns(runs, width, size) {
+                    const tokens = [];
+                    runs.forEach((run) => {
+                        if (run.break) {
+                            tokens.push({ break: true });
+                            return;
+                        }
+                        run.text.split(/(\s+)/).forEach((part) => {
+                            if (!part) return;
+                            if (/^\s+$/.test(part)) tokens.push({ space: true, bold: run.bold, href: run.href });
+                            else tokens.push({ text: part, bold: run.bold, href: run.href });
+                        });
+                    });
+
+                    const lines = [];
+                    let line = [];
+                    let used = 0;
+                    const measure = (text, bold) => {
+                        this.style(size, bold ? "bold" : "normal", INK);
+                        return this.doc.getTextWidth(text);
+                    };
+                    const flush = () => {
+                        if (!line.length) return;
+                        lines.push(line);
+                        line = [];
+                        used = 0;
+                    };
+
+                    tokens.forEach((token) => {
+                        if (token.break) {
+                            flush();
+                            return;
+                        }
+                        if (token.space) {
+                            if (!line.length) return;
+                            const spaceWidth = measure(" ", token.bold);
+                            if (used + spaceWidth > width) flush();
+                            else {
+                                line.push({ text: " ", width: spaceWidth, bold: token.bold, href: token.href });
+                                used += spaceWidth;
+                            }
+                            return;
+                        }
+
+                        const tokenWidth = measure(token.text, token.bold);
+                        if (line.length && used + tokenWidth > width + 0.15) flush();
+                        if (!line.length && tokenWidth > width) {
+                            let chunk = "";
+                            [...token.text].forEach((character) => {
+                                const next = chunk + character;
+                                if (chunk && measure(next, token.bold) > width) {
+                                    line.push({ text: chunk, width: measure(chunk, token.bold), bold: token.bold, href: token.href });
+                                    flush();
+                                    chunk = character;
+                                } else {
+                                    chunk = next;
+                                }
+                            });
+                            if (chunk) {
+                                const chunkWidth = measure(chunk, token.bold);
+                                line.push({ text: chunk, width: chunkWidth, bold: token.bold, href: token.href });
+                                used = chunkWidth;
+                            }
+                            return;
+                        }
+                        line.push({ text: token.text, width: tokenWidth, bold: token.bold, href: token.href });
+                        used += tokenWidth;
+                    });
+                    flush();
+                    return lines;
+                }
+
+                wrapPlain(text, width, size, bold) {
+                    return this.layoutRuns([{ text, bold, href: null }], width, size)
+                        .map((line) => line.map((segment) => segment.text).join(""));
+                }
+
+                style(size, weight, color) {
+                    this.doc.setFont("helvetica", weight);
+                    this.doc.setFontSize(size);
+                    this.doc.setTextColor(...color);
+                }
+
+                keep(height) {
+                    if (this.y + height <= this.bottom) return;
+                    if (this.y <= this.top + 0.5) return;
+                    this.doc.addPage();
+                    this.y = this.top;
+                }
+
+                numberPages() {
+                    const pages = this.doc.getNumberOfPages();
+                    for (let page = 1; page <= pages; page += 1) {
+                        this.doc.setPage(page);
+                        const label = pages === 1 ? "1" : page + " / " + pages;
+                        this.style(8, "normal", MUTED);
+                        const width = this.doc.getTextWidth(label);
+                        this.doc.text(label, this.left + (this.width - width) / 2, 289, { baseline: "top" });
+                    }
+                }
+            }
+        })();
+    </script>
 </body>
 
 </html>

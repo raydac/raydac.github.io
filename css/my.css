@@ -74,7 +74,6 @@ hr {
 .flex_container {
     display: flex;
     flex-wrap: wrap;
-    vertical-align: central;
 }
 
 .flex_element {
@@ -119,7 +118,7 @@ hr {
 
     /* Cross-browser transform for vertical alignment */
     transform: translate3d(0, 1.2rem, 0);
-    -webkit-transform: translate3d(1.2rem, 0);
+    -webkit-transform: translate3d(0, 1.2rem, 0);
     -ms-transform: translate3d(0, 1.2rem, 0);
     -o-transform: translate3d(0, 1.2rem, 0);
     -moz-transform: translate3d(0, 1.2rem, 0);
@@ -127,7 +126,6 @@ hr {
     /* Font rendering */
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    font-smooth: always;
     text-rendering: optimizeLegibility;
 
     /* Prevent selection */
@@ -178,7 +176,7 @@ hr {
 
     /* Cross-browser transform for vertical alignment */
     transform: translate3d(0, 0.3rem, 0);
-    -webkit-transform: translate3d(0.3rem, 0);
+    -webkit-transform: translate3d(0, 0.3rem, 0);
     -ms-transform: translate3d(0, 0.3rem, 0);
     -o-transform: translate3d(0, 0.3rem, 0);
     -moz-transform: translate3d(0, 0.3rem, 0);
@@ -186,7 +184,6 @@ hr {
     /* Font rendering */
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    font-smooth: always;
     text-rendering: optimizeLegibility;
 
     /* Prevent selection */
