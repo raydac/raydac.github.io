@@ -13,6 +13,9 @@ import (
 	"image"
 	"image/color"
 	"io"
+	"math"
+	"strconv"
+	"strings"
 	"syscall/js"
 )
 
@@ -189,6 +192,7 @@ func main() {
 	js.Global().Set("clearCanvas", js.FuncOf(clearCanvas))
 	js.Global().Set("fillCanvas", js.FuncOf(fillCanvas))
 	js.Global().Set("loadImageData", js.FuncOf(loadImageDataJS))
+	js.Global().Set("loadSharedImage", js.FuncOf(loadSharedImageJS))
 	js.Global().Set("resizeCanvas", js.FuncOf(resizeCanvasJS))
 	js.Global().Set("undoCanvas", js.FuncOf(undoJS))
 	js.Global().Set("redoCanvas", js.FuncOf(redoJS))
@@ -213,36 +217,95 @@ func parseIntSafe(s string, defaultVal int) int {
 	return val
 }
 
-// canvasCoords converts mouse client coordinates to canvas pixel coordinates,
-// correctly accounting for object-fit: contain letterboxing and pillarboxing.
-// This is the single source of truth used by every mouse handler.
-func canvasCoords(clientX, clientY int, rect js.Value) (int, int) {
-	rectLeft := rect.Get("left").Float()
-	rectTop := rect.Get("top").Float()
-	rectWidth := rect.Get("width").Float()
-	rectHeight := rect.Get("height").Float()
+func cssPx(value string) float64 {
+	n, err := strconv.ParseFloat(strings.TrimSuffix(strings.TrimSpace(value), "px"), 64)
+	if err != nil {
+		return 0
+	}
+	return n
+}
 
-	canvasAspect := float64(canvasWidth) / float64(canvasHeight)
-	rectAspect := rectWidth / rectHeight
+func clampCanvasCoord(v, limit int) int {
+	if v < 0 {
+		return 0
+	}
+	if v >= limit {
+		return limit - 1
+	}
+	return v
+}
 
-	var displayWidth, displayHeight, offX, offY float64
-	if canvasAspect > rectAspect {
-		// Canvas wider than container: letterbox top/bottom.
-		displayWidth = rectWidth
-		displayHeight = rectWidth / canvasAspect
-		offX = 0
-		offY = (rectHeight - displayHeight) / 2
-	} else {
-		// Canvas taller than container: pillarbox left/right.
-		displayHeight = rectHeight
-		displayWidth = rectHeight * canvasAspect
-		offX = (rectWidth - displayWidth) / 2
-		offY = 0
+// canvasCoords converts mouse client coordinates to canvas pixel coordinates.
+// It uses the content box, current object-fit, and rounding so scaled and
+// rotated layouts still draw under the pointer.
+func canvasCoords(clientX, clientY float64) (int, int) {
+	rect := canvas.Call("getBoundingClientRect")
+	style := js.Global().Call("getComputedStyle", canvas)
+
+	borderLeft := cssPx(style.Get("borderLeftWidth").String())
+	borderTop := cssPx(style.Get("borderTopWidth").String())
+	borderRight := cssPx(style.Get("borderRightWidth").String())
+	borderBottom := cssPx(style.Get("borderBottomWidth").String())
+
+	contentLeft := rect.Get("left").Float() + borderLeft
+	contentTop := rect.Get("top").Float() + borderTop
+	contentWidth := rect.Get("width").Float() - borderLeft - borderRight
+	contentHeight := rect.Get("height").Float() - borderTop - borderBottom
+	if contentWidth <= 0 {
+		contentWidth = 1
+	}
+	if contentHeight <= 0 {
+		contentHeight = 1
 	}
 
-	x := int((float64(clientX) - rectLeft - offX) * float64(canvasWidth) / displayWidth)
-	y := int((float64(clientY) - rectTop - offY) * float64(canvasHeight) / displayHeight)
-	return x, y
+	displayWidth := contentWidth
+	displayHeight := contentHeight
+	offX := 0.0
+	offY := 0.0
+
+	if style.Get("objectFit").String() == "contain" {
+		canvasAspect := float64(canvasWidth) / float64(canvasHeight)
+		contentAspect := contentWidth / contentHeight
+		if canvasAspect > contentAspect {
+			displayWidth = contentWidth
+			displayHeight = contentWidth / canvasAspect
+			offY = (contentHeight - displayHeight) / 2
+		} else {
+			displayHeight = contentHeight
+			displayWidth = contentHeight * canvasAspect
+			offX = (contentWidth - displayWidth) / 2
+		}
+	}
+
+	if displayWidth <= 0 {
+		displayWidth = 1
+	}
+	if displayHeight <= 0 {
+		displayHeight = 1
+	}
+
+	x := int(math.Round((clientX - contentLeft - offX) * float64(canvasWidth) / displayWidth))
+	y := int(math.Round((clientY - contentTop - offY) * float64(canvasHeight) / displayHeight))
+	return clampCanvasCoord(x, canvasWidth), clampCanvasCoord(y, canvasHeight)
+}
+
+func pointerCoords(e js.Value) (int, int) {
+	return canvasCoords(e.Get("clientX").Float(), e.Get("clientY").Float())
+}
+
+func strokeRadius(width int) float64 {
+	radius := float64(width) / 2.0
+	if radius < 0.5 {
+		return 0.5
+	}
+	return radius
+}
+
+func stampRadius(width int) int {
+	if width <= 1 {
+		return 0
+	}
+	return width / 2
 }
 
 func mouseDown(this js.Value, args []js.Value) interface{} {
@@ -254,8 +317,7 @@ func mouseDown(this js.Value, args []js.Value) interface{} {
 		return nil
 	}
 	// Left click: normal freehand drawing.
-	rect := canvas.Call("getBoundingClientRect")
-	lastX, lastY = canvasCoords(e.Get("clientX").Int(), e.Get("clientY").Int(), rect)
+	lastX, lastY = pointerCoords(e)
 	drawing = true
 	vecStartStroke(lastX, lastY)
 	drawPoint(lastX, lastY)
@@ -267,8 +329,7 @@ func mouseMove(this js.Value, args []js.Value) interface{} {
 		return nil
 	}
 	e := args[0]
-	rect := canvas.Call("getBoundingClientRect")
-	x, y := canvasCoords(e.Get("clientX").Int(), e.Get("clientY").Int(), rect)
+	x, y := pointerCoords(e)
 	vecAddPoint(x, y)
 	drawLine(lastX, lastY, x, y)
 	lastX, lastY = x, y
@@ -285,8 +346,7 @@ func mouseLeave(this js.Value, args []js.Value) interface{} {
 	if drawing {
 		vecEndStroke() // commit current segment; re-entry will start a new one
 		e := args[0]
-		rect := canvas.Call("getBoundingClientRect")
-		x, y := canvasCoords(e.Get("clientX").Int(), e.Get("clientY").Int(), rect)
+		x, y := pointerCoords(e)
 		if x < 0 {
 			x = 0
 		}
@@ -307,8 +367,7 @@ func mouseLeave(this js.Value, args []js.Value) interface{} {
 func mouseEnter(this js.Value, args []js.Value) interface{} {
 	e := args[0]
 	if e.Get("buttons").Int() == 1 && drawing {
-		rect := canvas.Call("getBoundingClientRect")
-		x, y := canvasCoords(e.Get("clientX").Int(), e.Get("clientY").Int(), rect)
+		x, y := pointerCoords(e)
 		vecStartStroke(lastX, lastY) // new segment from where we left off
 		vecAddPoint(x, y)
 		drawLine(lastX, lastY, x, y)
@@ -323,8 +382,7 @@ func mouseEnter(this js.Value, args []js.Value) interface{} {
 func contextMenu(this js.Value, args []js.Value) interface{} {
 	e := args[0]
 	e.Call("preventDefault")
-	rect := canvas.Call("getBoundingClientRect")
-	x, y := canvasCoords(e.Get("clientX").Int(), e.Get("clientY").Int(), rect)
+	x, y := pointerCoords(e)
 	// End any in-progress freehand stroke cleanly before drawing the line.
 	vecEndStroke()
 	// Record and draw the straight line as a two-point stroke.
@@ -339,7 +397,7 @@ func contextMenu(this js.Value, args []js.Value) interface{} {
 func drawPoint(x, y int) {
 	ctx.Set("fillStyle", colorToHex(penColor))
 	ctx.Call("beginPath")
-	ctx.Call("arc", x, y, penWidth/2, 0, 2*3.14159)
+	ctx.Call("arc", x, y, strokeRadius(penWidth), 0, 2*3.14159)
 	ctx.Call("fill")
 	updateImageData(x, y)
 }
@@ -356,7 +414,7 @@ func drawLine(x0, y0, x1, y1 int) {
 }
 
 func updateImageData(x, y int) {
-	r := penWidth / 2
+	r := stampRadius(penWidth)
 	for dy := -r; dy <= r; dy++ {
 		for dx := -r; dx <= r; dx++ {
 			if dx*dx+dy*dy <= r*r {
@@ -826,24 +884,96 @@ func loadFromURL() {
 	if data == "" {
 		return
 	}
-	decoded, err := base64.RawURLEncoding.DecodeString(data)
+	decoded, err := decodeSharedBytes(data)
 	if err != nil {
-		decoded, err = base64.StdEncoding.DecodeString(data)
-		if err != nil {
-			js.Global().Call("alert", "Failed to decode image data: Invalid base64 format")
-			return
-		}
+		js.Global().Call("alert", "Failed to decode image data: Invalid base64 format")
+		return
 	}
 	// First byte == encMagic means AES-GCM encrypted - show password modal.
 	// Also handle legacy "ENC:" prefix for old URLs.
-	if (len(decoded) >= 1 && decoded[0] == encMagic) ||
-		(len(decoded) >= 4 && string(decoded[:4]) == "ENC:") {
-		js.Global().Call("eval", "if(typeof passwordModalInstance !== 'undefined') passwordModalInstance.show();")
+	if payloadNeedsPassword(decoded) {
+		showPasswordModal()
 		return
 	}
 	if !loadImageData(decoded) {
 		js.Global().Call("alert", "Failed to load image: Invalid image data format")
 	}
+}
+
+func showPasswordModal() {
+	showFn := js.Global().Get("showPasswordModal")
+	if showFn.Type() == js.TypeFunction {
+		showFn.Invoke()
+		return
+	}
+	js.Global().Call("eval", "if(typeof passwordModalInstance !== 'undefined' && passwordModalInstance) passwordModalInstance.show(); else window.pendingPasswordModal = true;")
+}
+
+func payloadNeedsPassword(decoded []byte) bool {
+	if len(decoded) >= 4 && string(decoded[:4]) == "ENC:" {
+		return true
+	}
+	if len(decoded) >= 1 && decoded[0] == encMagic {
+		return !looksLikePlainImage(decoded)
+	}
+	return false
+}
+
+func looksLikePlainImage(data []byte) bool {
+	if len(data) == 0 {
+		return false
+	}
+	flr := flate.NewReader(bytes.NewReader(data))
+	var raw bytes.Buffer
+	_, flateErr := io.Copy(&raw, flr)
+	flr.Close()
+	if flateErr == nil && raw.Len() >= 2 &&
+		raw.Bytes()[0] == vecMagic && raw.Bytes()[1] == vecVersion {
+		return true
+	}
+	return looksLikeLegacyBitmap(data)
+}
+
+func encryptedCiphertext(decoded []byte) ([]byte, bool) {
+	if len(decoded) >= 4 && string(decoded[:4]) == "ENC:" {
+		return decoded[4:], true
+	}
+	if len(decoded) >= 1 && decoded[0] == encMagic {
+		return decoded[1:], true
+	}
+	return nil, false
+}
+
+func looksLikeLegacyBitmap(data []byte) bool {
+	if len(data) < 8 {
+		return false
+	}
+	width := binary.LittleEndian.Uint16(data[4:6])
+	height := binary.LittleEndian.Uint16(data[6:8])
+	if width == 0 || height == 0 || width > 2048 || height > 2048 {
+		return false
+	}
+	interleavedBits, err := decompressPlane(data[8:])
+	if err != nil {
+		return false
+	}
+	needBits := int(width) * int(height) * 3
+	needBytes := (needBits + 7) / 8
+	return len(interleavedBits) >= needBytes
+}
+
+func decodeSharedBytes(data string) ([]byte, error) {
+	decoded, err := base64.RawURLEncoding.DecodeString(data)
+	if err != nil {
+		decoded, err = base64.URLEncoding.DecodeString(data)
+	}
+	if err != nil {
+		decoded, err = base64.StdEncoding.DecodeString(data)
+	}
+	if err != nil {
+		decoded, err = base64.RawStdEncoding.DecodeString(data)
+	}
+	return decoded, err
 }
 
 func tryLoadWithPassword(this js.Value, args []js.Value) interface{} {
@@ -862,22 +992,14 @@ func tryLoadWithPassword(this js.Value, args []js.Value) interface{} {
 		js.Global().Call("alert", "Image data is empty")
 		return false
 	}
-	decoded, err := base64.RawURLEncoding.DecodeString(data)
+	decoded, err := decodeSharedBytes(data)
 	if err != nil {
-		decoded, err = base64.StdEncoding.DecodeString(data)
-		if err != nil {
-			js.Global().Call("alert", "Failed to decode image data")
-			return false
-		}
+		js.Global().Call("alert", "Failed to decode image data")
+		return false
 	}
 
-	// Strip the encryption marker byte (new format: encMagic; legacy: "ENC:").
-	var ciphertext []byte
-	if len(decoded) >= 1 && decoded[0] == encMagic {
-		ciphertext = decoded[1:]
-	} else if len(decoded) >= 4 && string(decoded[:4]) == "ENC:" {
-		ciphertext = decoded[4:] // legacy back-compat
-	} else {
+	ciphertext, ok := encryptedCiphertext(decoded)
+	if !ok {
 		js.Global().Call("alert", "Image is not encrypted")
 		return false
 	}
@@ -887,7 +1009,12 @@ func tryLoadWithPassword(this js.Value, args []js.Value) interface{} {
 		return false // wrong password - modal shows its own error
 	}
 	if loadImageData(decrypted) {
-		js.Global().Call("eval", "if(typeof passwordModalInstance !== 'undefined') passwordModalInstance.hide();")
+		hideFn := js.Global().Get("hidePasswordModal")
+		if hideFn.Type() == js.TypeFunction {
+			hideFn.Invoke()
+		} else {
+			js.Global().Call("eval", "if(typeof passwordModalInstance !== 'undefined' && passwordModalInstance) passwordModalInstance.hide();")
+		}
 		return true
 	}
 	js.Global().Call("alert", "Failed to load decrypted image data")
@@ -904,6 +1031,9 @@ func tryLoadWithPassword(this js.Value, args []js.Value) interface{} {
 // encMagic here - that byte is consumed by tryLoadWithPassword/loadFromURL.
 func loadImageData(data []byte) bool {
 	if len(data) == 0 {
+		return false
+	}
+	if len(data) >= 4 && string(data[:4]) == "ENC:" {
 		return false
 	}
 
@@ -930,6 +1060,20 @@ func replayVecCmds(payload []byte) bool {
 	cmdCount := int(binary.LittleEndian.Uint16(payload[2:4]))
 	pos := 4
 
+	savedPix := append([]byte(nil), imgData.Pix...)
+	savedCmds := vecCmds
+	savedPos := historyPos
+	savedStroke := vecCurStroke
+	savedCanvas := ctx.Call("getImageData", 0, 0, canvasWidth, canvasHeight)
+
+	restore := func() {
+		imgData.Pix = savedPix
+		vecCmds = savedCmds
+		historyPos = savedPos
+		vecCurStroke = savedStroke
+		ctx.Call("putImageData", savedCanvas, 0, 0)
+	}
+
 	ctx.Set("fillStyle", "white")
 	ctx.Call("fillRect", 0, 0, canvasWidth, canvasHeight)
 	for i := range imgData.Pix {
@@ -941,6 +1085,7 @@ func replayVecCmds(payload []byte) bool {
 
 	for i := 0; i < cmdCount; i++ {
 		if pos >= len(payload) {
+			restore()
 			return false
 		}
 		tag := payload[pos]
@@ -949,6 +1094,7 @@ func replayVecCmds(payload []byte) bool {
 		switch tag {
 		case vecTagStroke:
 			if pos+6 > len(payload) {
+				restore()
 				return false
 			}
 			r := payload[pos]
@@ -962,6 +1108,7 @@ func replayVecCmds(payload []byte) bool {
 			}
 			// First point: absolute uint16. Subsequent: variable-length deltas.
 			if pos+4 > len(payload) {
+				restore()
 				return false
 			}
 			pts := make([][2]int, ptCount)
@@ -972,11 +1119,13 @@ func replayVecCmds(payload []byte) bool {
 			for j := 1; j < ptCount; j++ {
 				dx, n := readDelta(payload, pos)
 				if n == 0 {
+					restore()
 					return false
 				}
 				pos += n
 				dy, n := readDelta(payload, pos)
 				if n == 0 {
+					restore()
 					return false
 				}
 				pos += n
@@ -990,7 +1139,7 @@ func replayVecCmds(payload []byte) bool {
 			if ptCount == 1 {
 				ctx.Set("fillStyle", hex)
 				ctx.Call("beginPath")
-				ctx.Call("arc", pts[0][0], pts[0][1], w/2, 0, 2*3.14159)
+				ctx.Call("arc", pts[0][0], pts[0][1], strokeRadius(w), 0, 2*3.14159)
 				ctx.Call("fill")
 			} else {
 				ctx.Set("strokeStyle", hex)
@@ -1026,6 +1175,7 @@ func replayVecCmds(payload []byte) bool {
 
 		case vecTagFill:
 			if pos+3 > len(payload) {
+				restore()
 				return false
 			}
 			r := payload[pos]
@@ -1044,7 +1194,8 @@ func replayVecCmds(payload []byte) bool {
 			historyPush(vecCmdFill{r: r, g: g, b: b})
 
 		default:
-			return false // unknown tag - corrupt data
+			restore()
+			return false
 		}
 	}
 
@@ -1071,12 +1222,19 @@ func loadLegacyBitmapData(data []byte) bool {
 	if err := binary.Read(buf, binary.LittleEndian, &height); err != nil {
 		return false
 	}
+	if width == 0 || height == 0 || width > 2048 || height > 2048 {
+		return false
+	}
 	compressedData := make([]byte, buf.Len())
 	if _, err := buf.Read(compressedData); err != nil {
 		return false
 	}
 	interleavedBits, err := decompressPlane(compressedData)
 	if err != nil {
+		return false
+	}
+	needBytes := (int(width)*int(height)*3 + 7) / 8
+	if len(interleavedBits) < needBytes {
 		return false
 	}
 
@@ -1130,6 +1288,48 @@ func loadImageDataJS(this js.Value, args []js.Value) interface{} {
 	return loadImageData(data)
 }
 
+func loadSharedImageJS(this js.Value, args []js.Value) interface{} {
+	if len(args) == 0 {
+		return 0
+	}
+	data := args[0].String()
+	if data == "" {
+		return 0
+	}
+	decoded, err := decodeSharedBytes(data)
+	if err != nil {
+		return 0
+	}
+
+	password := ""
+	if len(args) > 1 && !args[1].IsNull() && !args[1].IsUndefined() {
+		password = args[1].String()
+	}
+
+	if payloadNeedsPassword(decoded) {
+		if password == "" {
+			return 2
+		}
+		ciphertext, ok := encryptedCiphertext(decoded)
+		if !ok {
+			return 0
+		}
+		decrypted, err := decrypt(ciphertext, password)
+		if err != nil {
+			return 0
+		}
+		if loadImageData(decrypted) {
+			return 1
+		}
+		return 0
+	}
+
+	if loadImageData(decoded) {
+		return 1
+	}
+	return 0
+}
+
 func resizeCanvasJS(this js.Value, args []js.Value) interface{} {
 	if len(args) < 2 {
 		return false
@@ -1172,16 +1372,9 @@ func resizeCanvasJS(this js.Value, args []js.Value) interface{} {
 	// Center the old content in the new canvas.
 	offsetX := (canvasWidth - oldWidth) / 2
 	offsetY := (canvasHeight - oldHeight) / 2
-	if offsetX < 0 {
-		offsetX = 0
-	}
-	if offsetY < 0 {
-		offsetY = 0
-	}
 
-	// Copy pixel data with centering offset applied.
-	for y := 0; y < oldHeight && y < canvasHeight; y++ {
-		for x := 0; x < oldWidth && x < canvasWidth; x++ {
+	for y := 0; y < oldHeight; y++ {
+		for x := 0; x < oldWidth; x++ {
 			srcIdx := y*oldWidth*4 + x*4
 			destX := x + offsetX
 			destY := y + offsetY
@@ -1197,11 +1390,10 @@ func resizeCanvasJS(this js.Value, args []js.Value) interface{} {
 		}
 	}
 
-	// Shift all recorded stroke coordinates by the same offset applied to pixels.
-	// Without this the vector history still references old-canvas positions, so
-	// export/replay would draw strokes at the wrong location after a resize.
 	if offsetX != 0 || offsetY != 0 {
-		shiftVecCmds(offsetX, offsetY, historyPos)
+		shiftVecCmds(offsetX, offsetY, len(vecCmds))
+		lastX += offsetX
+		lastY += offsetY
 	}
 
 	// Update canvas display.
@@ -1253,7 +1445,7 @@ func applyHistoryAt(pos int) {
 			if len(c.pts) == 1 {
 				ctx.Set("fillStyle", hex)
 				ctx.Call("beginPath")
-				ctx.Call("arc", x, y, w/2, 0, 2*3.14159)
+				ctx.Call("arc", x, y, strokeRadius(w), 0, 2*3.14159)
 				ctx.Call("fill")
 			} else {
 				ctx.Set("strokeStyle", hex)

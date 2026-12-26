@@ -31,14 +31,21 @@
     <link rel="icon" type="image/x-icon" href="./favicon/favicon.ico">
 
     <!-- Bootstrap CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
-
-    <!-- Bootstrap Icons -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link href="../css/bootstrap.min.css" rel="stylesheet">
+    <script>
+        (function () {
+            const match = document.cookie.match(/(?:^|; )whiteboardTheme=([^;]*)/);
+            const savedTheme = match ? decodeURIComponent(match[1]) : localStorage.getItem('whiteboardTheme');
+            const theme = savedTheme === 'dark' ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-bs-theme', theme);
+            document.documentElement.style.colorScheme = theme;
+        })();
+    </script>
 
     <style>
         body {
-            background: #f8f9fa;
+            background: var(--bs-tertiary-bg);
+            color: var(--bs-body-color);
             min-height: 100vh;
             padding: 0;
             margin: 0;
@@ -50,11 +57,15 @@
         }
 
         .canvas-container {
-            background: white;
+            background: var(--bs-body-bg);
             border-radius: 8px;
             box-shadow: 0 2px 4px rgba(0, 0, 0, .1);
             padding: 0.5rem;
             margin: 0.5rem auto;
+        }
+
+        [data-bs-theme="dark"] .canvas-container {
+            box-shadow: 0 2px 8px rgba(0, 0, 0, .45);
         }
 
         .canvas-container.auto-resize-active {
@@ -94,9 +105,18 @@
             min-height: 0;
         }
 
+        [data-bs-theme="dark"] .canvas-wrapper {
+            background-color: #2b3035;
+            background-image:
+                linear-gradient(45deg, #3a4046 25%, transparent 25%),
+                linear-gradient(-45deg, #3a4046 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, #3a4046 75%),
+                linear-gradient(-45deg, transparent 75%, #3a4046 75%);
+        }
+
         .canvas-size-info {
             font-size: 0.875rem;
-            color: #6c757d;
+            color: var(--bs-secondary-color);
             font-weight: 500;
         }
 
@@ -127,20 +147,70 @@
             fill: white;
         }
 
+        .btn-theme {
+            width: 30px;
+            height: 30px;
+            padding: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            line-height: 1;
+            flex-shrink: 0;
+        }
+
+        .btn-theme svg {
+            width: 16px;
+            height: 16px;
+            display: block;
+        }
+
+        .btn-theme .theme-icon-day,
+        [data-bs-theme="dark"] .btn-theme .theme-icon-night {
+            display: none;
+        }
+
+        [data-bs-theme="dark"] .btn-theme .theme-icon-day {
+            display: block;
+        }
+
+        [data-bs-theme="dark"] .btn-outline-dark {
+            color: #dee2e6;
+            border-color: #dee2e6;
+        }
+
+        [data-bs-theme="dark"] .btn-outline-dark:hover {
+            color: #212529;
+            background-color: #dee2e6;
+            border-color: #dee2e6;
+        }
+
+        [data-bs-theme="dark"] .btn-outline-success {
+            color: #75b798;
+            border-color: #75b798;
+        }
+
+        [data-bs-theme="dark"] .btn-outline-success:hover {
+            color: #0f2f22;
+            background-color: #75b798;
+            border-color: #75b798;
+        }
+
         canvas {
-            border: 1px solid #dee2e6;
+            border: 1px solid var(--bs-border-color);
             cursor: crosshair;
             display: block;
             margin: 0.25rem auto;
             border-radius: 4px;
             touch-action: none;
+            max-width: 100%;
+            height: auto;
+            background: #fff;
         }
 
         canvas.auto-resize {
             max-height: 100%;
             max-width: 100%;
-            width: auto !important;
-            height: 100% !important;
             object-fit: contain;
             margin: 0;
         }
@@ -155,7 +225,7 @@
         .color {
             width: 28px;
             height: 28px;
-            border: 2px solid #dee2e6;
+            border: 2px solid var(--bs-border-color);
             cursor: pointer;
             border-radius: 4px;
             transition: all 0.2s;
@@ -182,11 +252,11 @@
             text-align: center;
             font-weight: 600;
             font-size: 0.875rem;
-            color: #212529;
-            background: #f8f9fa;
+            color: var(--bs-body-color);
+            background: var(--bs-tertiary-bg);
             padding: 2px 8px;
             border-radius: 4px;
-            border: 1px solid #dee2e6;
+            border: 1px solid var(--bs-border-color);
         }
 
         .btn {
@@ -267,10 +337,12 @@
 
             canvas {
                 max-width: 100%;
+                height: auto;
                 touch-action: none;
             }
 
             canvas.auto-resize {
+                max-width: 100%;
                 max-height: 100%;
             }
 
@@ -323,6 +395,14 @@
                         Auto-resize to fit
                     </label>
                 </div>
+                <button class="btn btn-outline-secondary btn-theme" id="themeToggle" onclick="toggleTheme()" title="Switch to night mode" type="button" aria-label="Switch to night mode">
+                    <svg class="theme-icon-night" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                        <path d="M6 .278a.77.77 0 0 1 .08.858 7.2 7.2 0 0 0-.878 3.46c0 4.021 3.278 7.277 7.318 7.277q.792-.001 1.533-.16a.79.79 0 0 1 .81.316.73.73 0 0 1-.031.893A8.35 8.35 0 0 1 8.344 16C3.734 16 0 12.286 0 7.71 0 4.266 2.114 1.312 5.124.06A.75.75 0 0 1 6 .278"/>
+                    </svg>
+                    <svg class="theme-icon-day" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                        <path d="M8 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M8 0a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 0m0 13a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 13m8-5a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2a.5.5 0 0 1 .5.5M3 8a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2A.5.5 0 0 1 3 8m10.657-5.657a.5.5 0 0 1 0 .707l-1.414 1.415a.5.5 0 1 1-.707-.708l1.414-1.414a.5.5 0 0 1 .707 0m-9.193 9.193a.5.5 0 0 1 0 .707L3.05 13.657a.5.5 0 0 1-.707-.707l1.414-1.414a.5.5 0 0 1 .707 0m9.193 2.121a.5.5 0 0 1-.707 0l-1.414-1.414a.5.5 0 0 1 .707-.707l1.414 1.414a.5.5 0 0 1 0 .707M4.464 4.465a.5.5 0 0 1-.707 0L2.343 3.05a.5.5 0 1 1 .707-.707l1.414 1.414a.5.5 0 0 1 0 .708"/>
+                    </svg>
+                </button>
                 <button class="btn btn-help" onclick="showHelp()" title="Help" type="button">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="white" viewBox="0 0 16 16">
                         <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z" />
@@ -504,6 +584,9 @@
                             Password required to view.</li>
                         <li><strong>Auto-resize to fit:</strong> Scale canvas display to fill available screen space
                             while maintaining aspect ratio. Canvas resolution stays the same.</li>
+                        <li><strong>Day / night mode:</strong> Switch the interface between light and dark colors.
+                            The drawing surface stays the same. The choice and the pen width are remembered in a
+                            cookie in this browser.</li>
                     </ul>
 
                     <h6 class="fw-bold mt-3">URL Parameters</h6>
@@ -556,14 +639,13 @@
 
                     <h6 class="fw-bold mt-3">Technical Features</h6>
                     <ul class="small mb-0">
-                        <li><strong>Compression:</strong> RGB interleaving + RLE preprocessing + FLATE level 9 for
-                            minimal URL size</li>
+                        <li><strong>Compression:</strong> Vector stroke history with RDP simplification, compact deltas,
+                            and FLATE level 9 for minimal URL size</li>
                         <li><strong>Encryption:</strong> AES-256-GCM authenticated encryption with SHA-256 key
                             derivation</li>
                         <li><strong>Position Preservation:</strong> Drawings maintain exact coordinates on export/import
                         </li>
-                        <li><strong>Efficient Encoding:</strong> 1-bit per color channel (binary), Base64 URL-safe
-                            encoding</li>
+                        <li><strong>Efficient Encoding:</strong> Base64 URL-safe encoding of the compressed stroke log</li>
                         <li><strong>Touch Support:</strong> Full touch drawing support for mobile devices</li>
                         <li><strong>No Server Storage:</strong> All data in URL or local memory - no uploads</li>
                         <li><strong>Cross-Platform:</strong> Works on desktop, tablet, and mobile browsers</li>
@@ -589,22 +671,122 @@
     </div>
 
     <!-- Bootstrap Bundle with Popper -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../js/bootstrap.bundle.min.js"></script>
 
     <script src="wasm_exec.js"></script>
     <script>
         let wasmReady = false;
+        let pendingPasswordModal = false;
+        let pendingPenWidth = null;
         let exportModalInstance, importModalInstance, passwordModalInstance, sizeModalInstance, helpModalInstance;
 
+        const DEFAULT_CANVAS_WIDTH = 640;
+        const DEFAULT_CANVAS_HEIGHT = 480;
+        const THEME_COOKIE = 'whiteboardTheme';
+        const PEN_COOKIE = 'whiteboardPenWidth';
+        const COOKIE_MAX_AGE = 31536000;
         const go = new Go();
 
-        fetch("main.wasm")
+        function readCookie(name) {
+            const match = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
+            return match ? decodeURIComponent(match[1]) : null;
+        }
+
+        function writeCookie(name, value) {
+            document.cookie = name + '=' + encodeURIComponent(value) + '; Path=/; Max-Age=' + COOKIE_MAX_AGE + '; SameSite=Lax';
+        }
+
+        function clampPenWidth(value) {
+            const width = parseInt(value, 10);
+            if (width >= 1 && width <= 32) return width;
+            return null;
+        }
+
+        function savedPenWidth() {
+            return clampPenWidth(readCookie(PEN_COOKIE));
+        }
+
+        function applyPenWidth(width, persist) {
+            const nextWidth = clampPenWidth(width);
+            if (nextWidth === null) return;
+            document.getElementById('widthSlider').value = nextWidth;
+            document.getElementById('widthValue').textContent = nextWidth + 'px';
+            if (persist) writeCookie(PEN_COOKIE, String(nextWidth));
+            if (wasmReady) {
+                setWidth(nextWidth);
+                pendingPenWidth = null;
+            } else {
+                pendingPenWidth = nextWidth;
+            }
+        }
+
+        function currentCanvasSize() {
+            const canvas = document.getElementById('canvas');
+            return { width: canvas.width, height: canvas.height };
+        }
+
+        function extractImagePayload(text) {
+            const trimmed = text.trim();
+            if (!trimmed) {
+                return { imgData: '', width: null, height: null };
+            }
+            if (trimmed.includes('?') || trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+                const urlObj = new URL(trimmed, window.location.href);
+                return {
+                    imgData: urlObj.searchParams.get('img') || '',
+                    width: urlObj.searchParams.get('w') ? parseInt(urlObj.searchParams.get('w'), 10) : null,
+                    height: urlObj.searchParams.get('h') ? parseInt(urlObj.searchParams.get('h'), 10) : null
+                };
+            }
+            return { imgData: trimmed, width: null, height: null };
+        }
+
+        window.showPasswordModal = function () {
+            if (passwordModalInstance) {
+                document.getElementById('unlockPassword').value = '';
+                document.getElementById('passwordError').textContent = '';
+                passwordModalInstance.show();
+            } else {
+                pendingPasswordModal = true;
+            }
+        };
+
+        window.hidePasswordModal = function () {
+            if (passwordModalInstance) {
+                passwordModalInstance.hide();
+            }
+        };
+
+        function waitForWasmExports() {
+            return new Promise((resolve, reject) => {
+                const started = Date.now();
+                const tick = () => {
+                    if (typeof exportImage === 'function' && typeof loadSharedImage === 'function') {
+                        resolve();
+                        return;
+                    }
+                    if (Date.now() - started > 10000) {
+                        reject(new Error('WASM exports were not registered'));
+                        return;
+                    }
+                    setTimeout(tick, 20);
+                };
+                tick();
+            });
+        }
+
+        fetch("main.wasm", { cache: "no-cache" })
             .then(response => response.arrayBuffer())
             .then(bytes => WebAssembly.instantiate(bytes, go.importObject))
             .then(async (result) => {
                 go.run(result.instance);
-                await new Promise(resolve => setTimeout(resolve, 100));
+                await waitForWasmExports();
                 wasmReady = true;
+                if (pendingPenWidth !== null) {
+                    setWidth(pendingPenWidth);
+                    pendingPenWidth = null;
+                }
+                fitCanvasDisplay();
             })
             .catch(err => {
                 console.error('WASM load error:', err);
@@ -618,33 +800,34 @@
             sizeModalInstance = new bootstrap.Modal(document.getElementById('sizeModal'));
             helpModalInstance = new bootstrap.Modal(document.getElementById('helpModal'));
 
-            // Update canvas info
-            updateCanvasInfo();
+            if (pendingPasswordModal) {
+                pendingPasswordModal = false;
+                window.showPasswordModal();
+            }
 
-            // Update pen width from URL if present
+            updateCanvasInfo();
+            fitCanvasDisplay();
+
             const urlParams = new URLSearchParams(window.location.search);
-            if (urlParams.has('pen')) {
-                const penWidth = parseInt(urlParams.get('pen'));
-                if (penWidth >= 1 && penWidth <= 32) {
-                    document.getElementById('widthSlider').value = penWidth;
-                    document.getElementById('widthValue').textContent = penWidth + 'px';
-                    if (wasmReady) {
-                        setWidth(penWidth);
-                    }
-                }
+            const urlPenWidth = urlParams.has('pen') ? clampPenWidth(urlParams.get('pen')) : null;
+            const cookiePenWidth = savedPenWidth();
+            if (urlPenWidth !== null) {
+                applyPenWidth(urlPenWidth, true);
+            } else if (cookiePenWidth !== null) {
+                applyPenWidth(cookiePenWidth, false);
             }
         });
 
         function updateCanvasInfo() {
             const urlParams = new URLSearchParams(window.location.search);
-            const w = urlParams.get('w') || '640';
-            const h = urlParams.get('h') || '480';
+            const canvas = document.getElementById('canvas');
+            const w = urlParams.get('w') || String(canvas ? canvas.width : DEFAULT_CANVAS_WIDTH);
+            const h = urlParams.get('h') || String(canvas ? canvas.height : DEFAULT_CANVAS_HEIGHT);
             document.getElementById('canvasInfo').textContent = `${w}×${h}`;
 
-            // Update size modal inputs
             if (document.getElementById('canvasWidth')) {
-                document.getElementById('canvasWidth').value = w;
-                document.getElementById('canvasHeight').value = h;
+                document.getElementById('canvasWidth').value = canvas ? canvas.width : w;
+                document.getElementById('canvasHeight').value = canvas ? canvas.height : h;
             }
         }
 
@@ -661,15 +844,54 @@
         });
 
         document.getElementById('widthSlider').addEventListener('input', (e) => {
-            if (!wasmReady) return;
-            const w = parseInt(e.target.value);
-            document.getElementById('widthValue').textContent = w + 'px';
-            setWidth(w);
+            applyPenWidth(e.target.value, true);
         });
 
         document.getElementById('usePassword').addEventListener('change', (e) => {
             document.getElementById('passwordField').style.display = e.target.checked ? 'block' : 'none';
         });
+
+        function currentTheme() {
+            return document.documentElement.getAttribute('data-bs-theme') === 'dark' ? 'dark' : 'light';
+        }
+
+        function applyTheme(theme) {
+            const nextTheme = theme === 'dark' ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-bs-theme', nextTheme);
+            document.documentElement.style.colorScheme = nextTheme;
+            writeCookie(THEME_COOKIE, nextTheme);
+            localStorage.removeItem('whiteboardTheme');
+            const button = document.getElementById('themeToggle');
+            if (!button) return;
+            const night = nextTheme === 'dark';
+            button.title = night ? 'Switch to day mode' : 'Switch to night mode';
+            button.setAttribute('aria-label', button.title);
+        }
+
+        function toggleTheme() {
+            applyTheme(currentTheme() === 'dark' ? 'light' : 'dark');
+        }
+
+        applyTheme(currentTheme());
+
+        function fitCanvasDisplay() {
+            const canvas = document.getElementById('canvas');
+            const wrapper = canvas.parentElement;
+            if (!canvas.classList.contains('auto-resize')) {
+                canvas.style.width = '';
+                canvas.style.height = '';
+                return;
+            }
+
+            const style = getComputedStyle(canvas);
+            const borderX = (parseFloat(style.borderLeftWidth) || 0) + (parseFloat(style.borderRightWidth) || 0);
+            const borderY = (parseFloat(style.borderTopWidth) || 0) + (parseFloat(style.borderBottomWidth) || 0);
+            const availW = Math.max(1, wrapper.clientWidth - borderX);
+            const availH = Math.max(1, wrapper.clientHeight - borderY);
+            const scale = Math.min(availW / canvas.width, availH / canvas.height);
+            canvas.style.width = Math.max(1, Math.floor(canvas.width * scale + borderX)) + 'px';
+            canvas.style.height = Math.max(1, Math.floor(canvas.height * scale + borderY)) + 'px';
+        }
 
         document.getElementById('autoResize').addEventListener('change', (e) => {
             const canvas = document.getElementById('canvas');
@@ -688,8 +910,8 @@
                 container.classList.remove('auto-resize-active');
                 body.classList.remove('auto-resize-active');
             }
-            // Save preference
             localStorage.setItem('autoResize', e.target.checked);
+            fitCanvasDisplay();
         });
 
         // Restore auto-resize preference
@@ -712,11 +934,11 @@
             canvas.parentElement.parentElement.classList.add('auto-resize-active');
             document.body.classList.add('auto-resize-active');
         }
+        fitCanvasDisplay();
 
-        // Handle window resize - no actual canvas resize, just display adjustment via CSS
-        let resizeTimeout;
-        window.addEventListener('resize', () => {
-            // CSS handles the display scaling automatically, no need to do anything
+        window.addEventListener('resize', fitCanvasDisplay);
+        window.addEventListener('orientationchange', () => {
+            setTimeout(fitCanvasDisplay, 50);
         });
 
         document.getElementById('unlockPassword').addEventListener('keypress', (e) => {
@@ -745,15 +967,9 @@
                 return;
             }
 
-            const urlParams = new URLSearchParams(window.location.search);
-            let sizeParams = '';
-            if (urlParams.has('w') || urlParams.has('h')) {
-                const w = urlParams.get('w') || '512';
-                const h = urlParams.get('h') || '512';
-                sizeParams = `w=${w}&h=${h}&`;
-            }
-
-            const url = window.location.origin + window.location.pathname + '?' + sizeParams + 'img=' + encodeURIComponent(data);
+            const size = currentCanvasSize();
+            const url = window.location.origin + window.location.pathname +
+                '?w=' + size.width + '&h=' + size.height + '&img=' + encodeURIComponent(data);
 
             document.getElementById('exportUrl').value = url;
             document.getElementById('copyStatus').textContent = '';
@@ -800,35 +1016,23 @@
             }
 
             try {
-                let imgData = '';
-                let newWidth = null;
-                let newHeight = null;
-
-                if (url.includes('?')) {
-                    const urlObj = new URL(url);
-                    imgData = urlObj.searchParams.get('img');
-
-                    // Get dimensions if present
-                    const w = urlObj.searchParams.get('w');
-                    const h = urlObj.searchParams.get('h');
-                    if (w) newWidth = parseInt(w);
-                    if (h) newHeight = parseInt(h);
-                } else {
-                    imgData = url;
+                if (!wasmReady) {
+                    document.getElementById('importStatus').innerHTML = '<div class="alert alert-warning py-2">WASM not ready yet, please wait...</div>';
+                    return;
                 }
+
+                const payload = extractImagePayload(url);
+                const imgData = payload.imgData;
+                const newWidth = payload.width;
+                const newHeight = payload.height;
 
                 if (!imgData) {
                     document.getElementById('importStatus').innerHTML = '<div class="alert alert-danger py-2">No image data found in URL</div>';
                     return;
                 }
 
-                // Check if we need to resize canvas first
-                const urlParams = new URLSearchParams(window.location.search);
-                const currentW = parseInt(urlParams.get('w') || '512');
-                const currentH = parseInt(urlParams.get('h') || '512');
-
-                if (newWidth && newHeight && (newWidth !== currentW || newHeight !== currentH)) {
-                    // Need to resize - use internal resize then load
+                const current = currentCanvasSize();
+                if (newWidth && newHeight && (newWidth !== current.width || newHeight !== current.height)) {
                     if (confirm(`This image requires canvas size ${newWidth}×${newHeight}. Resize canvas?`)) {
                         resizeCanvasInternal(newWidth, newHeight, imgData);
                         importModalInstance.hide();
@@ -836,33 +1040,16 @@
                     return;
                 }
 
-                // Decode and check if encrypted
-                let decoded;
-                try {
-                    decoded = atob(imgData.replace(/-/g, '+').replace(/_/g, '/'));
-                } catch (e) {
-                    document.getElementById('importStatus').innerHTML = '<div class="alert alert-danger py-2">Invalid image data format</div>';
-                    return;
-                }
-
-                if (decoded.startsWith('ENC:')) {
+                const status = loadSharedImage(imgData, null);
+                if (status === 2) {
                     importModalInstance.hide();
                     window.tempImgData = imgData;
-                    passwordModalInstance.show();
-                    document.getElementById('unlockPassword').value = '';
-                    document.getElementById('passwordError').textContent = '';
+                    window.showPasswordModal();
+                } else if (status === 1) {
+                    document.getElementById('importStatus').innerHTML = '<div class="alert alert-success py-2">Image loaded successfully!</div>';
+                    setTimeout(() => importModalInstance.hide(), 1500);
                 } else {
-                    const decodedBytes = new Uint8Array(decoded.length);
-                    for (let i = 0; i < decoded.length; i++) {
-                        decodedBytes[i] = decoded.charCodeAt(i);
-                    }
-
-                    if (loadImageData(decodedBytes)) {
-                        document.getElementById('importStatus').innerHTML = '<div class="alert alert-success py-2">Image loaded successfully!</div>';
-                        setTimeout(() => importModalInstance.hide(), 1500);
-                    } else {
-                        document.getElementById('importStatus').innerHTML = '<div class="alert alert-danger py-2">Failed to load image data</div>';
-                    }
+                    document.getElementById('importStatus').innerHTML = '<div class="alert alert-danger py-2">Failed to load image data</div>';
                 }
             } catch (error) {
                 document.getElementById('importStatus').innerHTML = '<div class="alert alert-danger py-2">Error: ' + error.message + '</div>';
@@ -887,25 +1074,17 @@
                 newUrl.searchParams.set('w', newWidth);
                 newUrl.searchParams.set('h', newHeight);
                 window.history.replaceState({}, '', newUrl);
+                fitCanvasDisplay();
 
                 // Load the image data if provided
                 if (imgDataToLoad) {
                     setTimeout(() => {
-                        try {
-                            const decoded = atob(imgDataToLoad.replace(/-/g, '+').replace(/_/g, '/'));
-
-                            if (decoded.startsWith('ENC:')) {
-                                window.tempImgData = imgDataToLoad;
-                                passwordModalInstance.show();
-                            } else {
-                                const decodedBytes = new Uint8Array(decoded.length);
-                                for (let i = 0; i < decoded.length; i++) {
-                                    decodedBytes[i] = decoded.charCodeAt(i);
-                                }
-                                loadImageData(decodedBytes);
-                            }
-                        } catch (e) {
-                            alert('Failed to load image after resize: ' + e.message);
+                        const status = loadSharedImage(imgDataToLoad, null);
+                        if (status === 2) {
+                            window.tempImgData = imgDataToLoad;
+                            window.showPasswordModal();
+                        } else if (status !== 1) {
+                            alert('Failed to load image after resize');
                         }
                     }, 100);
                 }
@@ -922,42 +1101,15 @@
             }
 
             if (window.tempImgData) {
-                // Import flow - we have the base64 encoded data
-                const imgData = window.tempImgData;
-
-                try {
-                    // Temporarily update location search for Go to read
-                    const originalSearch = window.location.search;
-                    const tempParams = new URLSearchParams(originalSearch);
-                    tempParams.set('img', imgData);
-
-                    // Update URL temporarily
-                    const newSearch = '?' + tempParams.toString();
-                    window.history.replaceState({}, '', newSearch);
-
-                    // Try to decrypt and load
-                    const success = tryLoadWithPassword(password);
-
-                    // Restore original URL (remove img parameter if it wasn't there)
-                    if (!originalSearch.includes('img=')) {
-                        const restoreParams = new URLSearchParams(originalSearch);
-                        window.history.replaceState({}, '', originalSearch || window.location.pathname);
-                    }
-
-                    if (success) {
-                        document.getElementById('passwordError').textContent = '';
-                        passwordModalInstance.hide();
-                        delete window.tempImgData;
-                    } else {
-                        document.getElementById('passwordError').textContent = 'Incorrect password';
-                        // Keep tempImgData for retry
-                    }
-                } catch (error) {
-                    console.error('Decryption error:', error);
-                    document.getElementById('passwordError').textContent = 'Decryption failed';
+                const status = loadSharedImage(window.tempImgData, password);
+                if (status === 1) {
+                    document.getElementById('passwordError').textContent = '';
+                    passwordModalInstance.hide();
+                    delete window.tempImgData;
+                } else {
+                    document.getElementById('passwordError').textContent = 'Incorrect password';
                 }
             } else {
-                // URL flow (original behavior) - image loaded from URL parameter
                 const success = tryLoadWithPassword(password);
                 if (!success) {
                     document.getElementById('passwordError').textContent = 'Incorrect password';
@@ -1043,9 +1195,9 @@
             }
 
             // Get current URL params
-            const urlParams = new URLSearchParams(window.location.search);
-            const currentW = parseInt(urlParams.get('w') || '512');
-            const currentH = parseInt(urlParams.get('h') || '512');
+            const current = currentCanvasSize();
+            const currentW = current.width;
+            const currentH = current.height;
 
             // Check if size changed
             if (width == currentW && height == currentH) {
@@ -1071,6 +1223,7 @@
                     newUrl.searchParams.set('w', width);
                     newUrl.searchParams.set('h', height);
                     window.history.replaceState({}, '', newUrl);
+                    fitCanvasDisplay();
 
                     // Close modal
                     sizeModalInstance.hide();
@@ -1130,6 +1283,11 @@
                 bubbles: true
             });
             canvas.dispatchEvent(mouseEvent);
+        }, { passive: false });
+
+        canvas.addEventListener('touchcancel', function (e) {
+            e.preventDefault();
+            canvas.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
         }, { passive: false });
     </script>
 </body>
